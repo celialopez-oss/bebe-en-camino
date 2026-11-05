@@ -372,33 +372,81 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+let mostrarTodosLosBlogsAdmin = false; // Estado para alternar el botón Ver más en el panel de admin
+
 async function loadAdminBlog() {
-  const listEl = document.getElementById("blog-list");
-  if (!listEl) return;
+  const listEl = document.getElementById("blog-list");
+  if (!listEl) return;
 
-  const { data: articulos, error } = await supabaseClient.from("blog").select("*").order("id", { ascending: false });
+  const { data: articulos, error } = await supabaseClient.from("blog").select("*").order("id", { ascending: false });
 
-  if (error) return console.error(error);
+  if (error) return console.error(error);
 
-  listEl.innerHTML = "";
-  articulos.forEach(a => {
-    const tr = document.createElement("tr");
-    const imgMini = a.imagen_url || a.imagen;
-    const tdImg = imgMini ? `<img src="${imgMini}" alt="Miniatura" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">` : 'Sin foto';
-    
-    const aJson = JSON.stringify(a).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
+  if (!articulos || articulos.length === 0) {
+    listEl.innerHTML = "<tr><td colspan='4' style='text-align:center;'>No hay artículos registrados.</td></tr>";
+    return;
+  }
 
-    tr.innerHTML = `
-      <td>${tdImg}</td>
-      <td>${a.titulo}</td>
-      <td>${a.categoria}</td>
-      <td>
-        <button class="edit-btn" onclick='openEditBlogModal(${aJson})'>Editar</button>
-        <button class="delete-btn" onclick="deleteBlogArticle(${a.id})">Eliminar</button>
-      </td>
-    `;
-    listEl.appendChild(tr);
-  });
+  // Filtrar para mostrar solo los 3 primeros o todos según el estado del botón
+  const articulosAMostrar = mostrarTodosLosBlogsAdmin ? articulos : articulos.slice(0, 3);
+
+  listEl.innerHTML = "";
+  articulosAMostrar.forEach(a => {
+    const tr = document.createElement("tr");
+    const imgMini = a.imagen_url || a.imagen;
+    const tdImg = imgMini ? `<img src="${imgMini}" alt="Miniatura" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;" onerror="this.src='logo.PNG';">` : 'Sin foto';
+    
+    const aJson = JSON.stringify(a).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
+
+    // Respetamos estrictamente el orden de los <th>: Imagen | Título | Categoría | Acción
+    tr.innerHTML = `
+      <td style="text-align: center;">${tdImg}</td>
+      <td><strong>${a.titulo || ''}</strong></td>
+      <td><span style="background: #fff0f5; color: #e84393; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">${a.categoria || 'General'}</span></td>
+      <td>
+        <button class="edit-btn" onclick='openEditBlogModal(${aJson})'>Editar</button>
+        <button class="delete-btn" onclick="deleteBlogArticle(${a.id})">Eliminar</button>
+      </td>
+    `;
+    listEl.appendChild(tr);
+  });
+
+  // Gestionar el botón "Ver más" debajo de la tabla del blog
+  actualizarBotonVerMasAdminBlog(articulos.length);
+}
+
+// Función para crear o actualizar el botón "Ver más" en la tabla del blog admin
+function actualizarBotonVerMasAdminBlog(totalArticulos) {
+  let contenedorBtn = document.getElementById("contenedor-ver-mas-admin-blog");
+  
+  if (!contenedorBtn) {
+    contenedorBtn = document.createElement("div");
+    contenedorBtn.id = "contenedor-ver-mas-admin-blog";
+    contenedorBtn.style.cssText = "text-align: center; margin-top: 15px;";
+    
+    // Insertar el contenedor justo después de la tabla
+    const tabla = document.querySelector("#blog-list").closest("table");
+    if (tabla && tabla.parentNode) {
+      tabla.parentNode.insertBefore(contenedorBtn, tabla.nextSibling);
+    }
+  }
+
+  if (totalArticulos > 3) {
+    contenedorBtn.style.display = "block";
+    contenedorBtn.innerHTML = `
+      <button onclick="toggleVerMasAdminBlog()" style="background: #e84393; color: white; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        ${mostrarTodosLosBlogsAdmin ? "Ver menos" : "Ver más"}
+      </button>
+    `;
+  } else {
+    contenedorBtn.style.display = "none";
+  }
+}
+
+// Función que alterna entre ver solo 3 o ver todos los artículos en admin
+function toggleVerMasAdminBlog() {
+  mostrarTodosLosBlogsAdmin = !mostrarTodosLosBlogsAdmin;
+  loadAdminBlog();
 }
 
 function openEditBlogModal(articulo) {
