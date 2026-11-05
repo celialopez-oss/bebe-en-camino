@@ -147,11 +147,11 @@ function actualizarBotonVerMasAdmin(totalProductos) {
     }
   }
 
-  if (totalProductos > 3) {
+ if (totalProductos > 3) {
     contenedorBtn.style.display = "block";
     contenedorBtn.innerHTML = `
       <button onclick="toggleVerMasAdmin()" style="background: #e84393; color: white; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-        ${mostrarTodosLosProductosAdmin ? "Ver menos 🔼" : "Ver más (${totalProductos - 3} más) 🔽"}
+        ${mostrarTodosLosProductosAdmin ? "Ver menos" : "Ver más"}
       </button>
     `;
   } else {
