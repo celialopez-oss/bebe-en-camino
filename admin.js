@@ -568,3 +568,55 @@ async function exportarMensajesCSV() {
   link.click();
   document.body.removeChild(link);
 }
+
+// ------------------- CREAR NUEVO PRODUCTO -------------------
+document.addEventListener("DOMContentLoaded", () => {
+  const productForm = document.getElementById("product-form"); // Asegúrate de que este sea el id de tu formulario de nuevo producto
+  
+  if (productForm) {
+    productForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = productForm.querySelector("button[type='submit']") || document.getElementById("btn-save-prod");
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Guardando producto...";
+      }
+
+      try {
+        const fileInput = document.getElementById("p-imagen-file"); // ID del input file para la imagen del producto nuevo
+        let imagenUrlFinal = "";
+
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          // Usamos tu misma función segura para subir la imagen a Supabase
+          imagenUrlFinal = await uploadImageToStorage(fileInput);
+        }
+
+        const nuevoProducto = {
+          nombre: document.getElementById("p-nombre").value,
+          descripcion: document.getElementById("p-descripcion").value,
+          precio: parseFloat(document.getElementById("p-precio").value),
+          categoria: document.getElementById("p-categoria").value,
+          destino: document.getElementById("p-destino").value,
+          imagen_url: imagenUrlFinal
+        };
+
+        const { error } = await supabaseClient.from("productos").insert([nuevoProducto]);
+
+        if (error) {
+          alert("Error al guardar el producto: " + error.message);
+        } else {
+          alert("¡Producto guardado con éxito!");
+          productForm.reset();
+          loadAdminProducts(); // Recarga la tabla de administración automáticamente
+        }
+      } catch (err) {
+        alert("Error inesperado: " + err.message);
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Guardar Producto";
+        }
+      }
+    });
+  }
+});
