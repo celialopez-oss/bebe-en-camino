@@ -77,85 +77,93 @@ async function uploadImageToStorage(fileInput) {
   return publicUrlData.publicUrl;
 }
 
-// ------------------- GESTIÓN DE PRODUCTOS -------------------
+let mostrarTodosLosProductosAdmin = false; // Estado para el botón Ver más
 
 async function loadAdminProducts() {
-  const listEl = document.getElementById("product-list");
-  if (!listEl) return;
+  const tbody = document.getElementById("product-list");
+  if (!tbody) return;
 
-  const { data: productos, error } = await supabaseClient.from("productos").select("*").order("id", { ascending: false });
+  try {
+    const { data: productos, error } = await supabaseClient
+      .from("productos")
+      .select("*")
+      .order("id", { ascending: false }); // Ordenados del más nuevo al más antiguo
 
-  if (error) return console.error(error);
+    if (error) {
+      console.error("Error al cargar productos en admin:", error);
+      return;
+    }
 
-  listEl.innerHTML = "";
-  productos.forEach(p => {
-    const tr = document.createElement("tr");
-    const pJson = JSON.stringify(p).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
-    
-    tr.innerHTML = `
-      <td><img src="${p.imagen_url}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;"></td>
-      <td>${p.nombre}</td>
-      <td>$${parseFloat(p.precio).toFixed(2)}</td>
-      <td>${p.categoria || 'Sin categoría'}</td>
-      <td><b>${p.destino || 'catalogo'}</b></td>
-      <td>
-        <button class="edit-btn" onclick='openEditModal(${pJson})'>Editar</button>
-        <button class="delete-btn" onclick="deleteProduct(${p.id})">Eliminar</button>
-      </td>
-    `;
-    listEl.appendChild(tr);
-  });
+    if (!productos || productos.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>No hay productos registrados.</td></tr>";
+      return;
+    }
+
+    // Determinar cuántos productos mostrar (los 3 últimos o todos)
+    const productosAMostrar = mostrarTodosLosProductosAdmin ? productos : productos.slice(0, 3);
+
+    // Dibujar las filas respetando estrictamente el orden de los <th>:
+    // 1. Imagen | 2. Nombre | 3. Precio | 4. Categoría | 5. Destino | 6. Acciones
+    tbody.innerHTML = productosAMostrar.map(prod => {
+      const img = prod.imagen_url || prod.imagen || 'logo.PNG';
+      const precio = parseFloat(prod.precio || 0).toFixed(2);
+      
+      return `
+        <tr>
+          <td style="text-align: center;"><img src="${img}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" onerror="this.src='logo.PNG';"></td>
+          <td><strong>${prod.nombre || ''}</strong></td>
+          <td>$${precio}</td>
+          <td><span style="background: #fff0f5; color: #e84393; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">${prod.categoria || 'General'}</span></td>
+          <td><span style="background: #edf2f7; color: #4a5568; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem;">${prod.destino || 'catalogo'}</span></td>
+          <td>
+            <button class="edit-btn" onclick="openEditModal(${prod.id})">Editar</button>
+            <button class="delete-btn" onclick="deleteProduct(${prod.id})">Eliminar</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // Gestionar el botón "Ver más / Ver menos" debajo de la tabla
+    actualizarBotonVerMasAdmin(productos.length);
+
+  } catch (err) {
+    console.error("Excepción al cargar inventario:", err);
+  }
 }
 
-// Guardar Nuevo Producto
-document.getElementById("product-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msg = document.getElementById("product-msg");
-  const saveBtn = document.getElementById("btn-save-prod");
+// Función auxiliar para crear o actualizar el botón "Ver más" debajo de la tabla
+function actualizarBotonVerMasAdmin(totalProductos) {
+  let contenedorBtn = document.getElementById("contenedor-ver-mas-admin");
+  
+  if (!contenedorBtn) {
+    contenedorBtn = document.createElement("div");
+    contenedorBtn.id = "contenedor-ver-mas-admin";
+    contenedorBtn.style.cssText = "text-align: center; margin-top: 15px;";
+    
+    // Insertar el contenedor justo después de la tabla de productos
+    const tabla = document.querySelector("#productos-tab .item-list-table");
+    if (tabla && tabla.parentNode) {
+      tabla.parentNode.insertBefore(contenedorBtn, tabla.nextSibling);
+    }
+  }
 
-  saveBtn.disabled = true;
-  saveBtn.textContent = "Subiendo imagen y guardando...";
-  msg.textContent = "";
+  if (totalProductos > 3) {
+    contenedorBtn.style.display = "block";
+    contenedorBtn.innerHTML = `
+      <button onclick="toggleVerMasAdmin()" style="background: #e84393; color: white; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        ${mostrarTodosLosProductosAdmin ? "Ver menos 🔼" : "Ver más (${totalProductos - 3} más) 🔽"}
+      </button>
+    `;
+  } else {
+    contenedorBtn.style.display = "none";
+  }
+}
 
-  try {
-    const fileInput = document.getElementById("p-imagen-file");
-    const imagenUrl = await uploadImageToStorage(fileInput);
-
-    if (!imagenUrl) {
-      alert("Por favor selecciona una imagen JPG/PNG válida.");
-      saveBtn.disabled = false;
-      saveBtn.textContent = "Guardar Producto";
-      return;
-    }
-
-    const nuevoProducto = {
-      nombre: document.getElementById("p-nombre").value,
-      descripcion: document.getElementById("p-descripcion").value,
-      precio: parseFloat(document.getElementById("p-precio").value),
-      categoria: document.getElementById("p-categoria").value,
-      destino: document.getElementById("p-destino").value,
-      imagen_url: imagenUrl
-    };
-
-    const { error } = await supabaseClient.from("productos").insert([nuevoProducto]);
-
-    if (error) {
-      msg.style.color = "red";
-      msg.textContent = "Error al guardar: " + error.message;
-    } else {
-      msg.style.color = "green";
-      msg.textContent = "¡Producto guardado exitosamente!";
-      document.getElementById("product-form").reset();
-      loadAdminProducts();
-    }
-  } catch (err) {
-    msg.style.color = "red";
-    msg.textContent = err.message;
-  } finally {
-    saveBtn.disabled = false;
-    saveBtn.textContent = "Guardar Producto";
-  }
-});
+// Función que alterna entre ver solo 3 o ver todo el inventario
+function toggleVerMasAdmin() {
+  mostrarTodosLosProductosAdmin = !mostrarTodosLosProductosAdmin;
+  loadAdminProducts();
+}
 
 function openEditModal(producto) {
   document.getElementById("edit-p-id").value = producto.id;
