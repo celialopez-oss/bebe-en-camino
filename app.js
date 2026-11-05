@@ -638,3 +638,64 @@ window.addEventListener('pageshow', (event) => {
   carrito = JSON.parse(localStorage.getItem('carrito')) || [];
   updateCartUI();
 });
+
+// Función para abrir el modal de lectura del artículo completo
+function abrirModalBlog(articulo) {
+  let modal = document.getElementById("modal-blog-lector");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "modal-blog-lector";
+    modal.style.cssText = "position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 3000;";
+    modal.innerHTML = `
+      <div style="background: #fff; padding: 25px; border-radius: 8px; max-width: 600px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative;">
+        <span onclick="document.getElementById('modal-blog-lector').style.display='none'" style="position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #333; font-weight: bold;">&times;</span>
+        <h2 id="lector-titulo" style="color: #3d2354; margin-bottom: 10px; font-size: 1.3rem;"></h2>
+        <p id="lector-categoria" style="font-size: 0.8rem; color: #e84393; font-weight: bold; margin-bottom: 15px;"></p>
+        
+        <div id="lector-contenido" style="font-size: 0.95rem; color: #444; line-height: 1.6; white-space: pre-line;"></div>
+        
+        <div style="text-align: center; margin-top: 15px;">
+          <button id="btn-ver-mas-modal" style="background: #fb5c74; color: white; border: none; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; display: none;" onclick="alternarTextoModal()">Ver más</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  document.getElementById("lector-titulo").textContent = articulo.titulo;
+  document.getElementById("lector-categoria").textContent = `Categoría: ${articulo.categoria || 'General'}`;
+  
+  const contenidoDiv = document.getElementById("lector-contenido");
+  const contenidoTexto = articulo.contenido || articulo.texto || articulo.resumen || "Contenido no disponible.";
+  
+  contenidoDiv.textContent = contenidoTexto;
+
+  const btnVerMasModal = document.getElementById("btn-ver-mas-modal");
+  if (contenidoTexto.length > 350) {
+    contenidoDiv.style.maxHeight = "200px";
+    contenidoDiv.style.overflow = "hidden";
+    btnVerMasModal.style.display = "inline-block";
+    btnVerMasModal.innerText = "Ver más";
+  } else {
+    contenidoDiv.style.maxHeight = "none";
+    contenidoDiv.style.overflow = "visible";
+    btnVerMasModal.style.display = "none";
+  }
+  
+  modal.style.display = "flex";
+}
+
+// Función auxiliar para expandir o contraer el texto largo en el modal de lectura
+function alternarTextoModal() {
+  const contenidoDiv = document.getElementById("lector-contenido");
+  const btn = document.getElementById("btn-ver-mas-modal");
+  if (contenidoDiv.style.maxHeight === "200px") {
+    contenidoDiv.style.maxHeight = "none";
+    contenidoDiv.style.overflow = "visible";
+    btn.innerText = "Ver menos";
+  } else {
+    contenidoDiv.style.maxHeight = "200px";
+    contenidoDiv.style.overflow = "hidden";
+    btn.innerText = "Ver más";
+  }
+}
