@@ -166,15 +166,23 @@ function toggleVerMasAdmin() {
 }
 
 function openEditModal(producto) {
-  document.getElementById("edit-p-id").value = producto.id;
-  document.getElementById("edit-p-nombre").value = producto.nombre;
-  document.getElementById("edit-p-descripcion").value = producto.descripcion;
-  document.getElementById("edit-p-precio").value = producto.precio;
-  document.getElementById("edit-p-categoria").value = producto.categoria || "paseo y transporte";
-  document.getElementById("edit-p-destino").value = producto.destino || "catalogo";
-  document.getElementById("edit-p-imagen-actual").value = producto.imagen_url;
+  if (!producto) return;
 
-  document.getElementById("edit-modal").classList.remove("hidden");
+  // Asignamos los valores de forma segura comprobando alternativas por si varían en la BD
+  document.getElementById("edit-p-id").value = producto.id || "";
+  document.getElementById("edit-p-nombre").value = producto.nombre || producto.titulo || "";
+  document.getElementById("edit-p-descripcion").value = producto.descripcion || producto.detalles || "";
+  document.getElementById("edit-p-precio").value = producto.precio || producto.price || "";
+  document.getElementById("edit-p-categoria").value = producto.categoria || producto.category || "paseo y transporte";
+  document.getElementById("edit-p-destino").value = producto.destino || producto.destino_especial || "catalogo";
+  document.getElementById("edit-p-imagen-actual").value = producto.imagen_url || producto.imagen || "";
+
+  // Mostrar el modal quitando la clase hidden y asegurando el display
+  const modal = document.getElementById("edit-modal");
+  if (modal) {
+    modal.classList.remove("hidden");
+    modal.style.display = "flex";
+  }
 }
 
 function closeEditModal() {
