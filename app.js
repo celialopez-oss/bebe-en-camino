@@ -182,7 +182,7 @@ function generarTarjetaProducto(prod) {
   `;
 }
 
-// ------------------- BLOG & TIPS (IMÁGENES CORREGIDAS) -------------------
+// 1. Cargar los artículos desde Supabase
 async function fetchBlogArticles() {
   const container = document.getElementById("sidebar-blog-container");
   if (!container) return;
@@ -205,13 +205,14 @@ async function fetchBlogArticles() {
     }
 
     listaArticulosBlogGlobal = articulos;
-    renderizarBlogParcial(3);
+    renderizarBlogParcial(3); // Muestra solo los 3 primeros en la barra lateral
 
   } catch (err) {
     console.error("Error al cargar blog en tienda:", err);
   }
 }
 
+// 2. Renderizar solo los 3 primeros y activar el botón "Ver más"
 function renderizarBlogParcial(limite = 3) {
   const container = document.getElementById("sidebar-blog-container");
   if (!container) return;
@@ -248,87 +249,45 @@ function renderizarBlogParcial(limite = 3) {
   if (btnVerMasBlog) {
     if (listaArticulosBlogGlobal.length > 3) {
       btnVerMasBlog.style.display = "inline-block";
-      
-      // Ajustado para decir "Ver más artículos" o "Ver menos"
-      if (limite === 3) {
-        btnVerMasBlog.innerText = "Ver más artículos";
-      } else {
-        btnVerMasBlog.innerText = "Ver menos";
-      }
-
-      btnVerMasBlog.onclick = () => {
-        if (limite === 3) {
-          renderizarBlogParcial(listaArticulosBlogGlobal.length);
-        } else {
-          renderizarBlogParcial(3);
-        }
-      };
+      btnVerMasBlog.innerText = "Ver más artículos";
+      // Al hacer clic abre el modal flotante con la lista completa
+      btnVerMasBlog.onclick = () => abrirModalTodosLosBlogs();
     } else {
       btnVerMasBlog.style.display = "none";
     }
   }
 }
 
-function abrirModalBlog(articulo) {
-  let modal = document.getElementById("modal-blog-lector");
+// 3. Función del Modal Flotante con la Lista Completa de Artículos
+function abrirModalTodosLosBlogs() {
+  let modal = document.getElementById("modal-todos-blogs");
   if (!modal) {
     modal = document.createElement("div");
-    modal.id = "modal-blog-lector";
+    modal.id = "modal-todos-blogs";
     modal.style.cssText = "position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 3000;";
     modal.innerHTML = `
-      <div style="background: #fff; padding: 25px; border-radius: 8px; max-width: 600px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative;">
-        <span onclick="document.getElementById('modal-blog-lector').style.display='none'" style="position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #333; font-weight: bold;">&times;</span>
-        <h2 id="lector-titulo" style="color: #3d2354; margin-bottom: 10px; font-size: 1.3rem;"></h2>
-        <p id="lector-categoria" style="font-size: 0.8rem; color: #e84393; font-weight: bold; margin-bottom: 15px;"></p>
-        
-        <!-- AQUI AGREGAMOS white-space: pre-line; PARA QUE RESPETE TUS SALTOS DE LÍNEA -->
-        <div id="lector-contenido" style="font-size: 0.95rem; color: #444; line-height: 1.6; white-space: pre-line;"></div>
-        
-        <div style="text-align: center; margin-top: 15px;">
-          <button id="btn-ver-mas-modal" style="background: #fb5c74; color: white; border: none; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; display: none;" onclick="alternarTextoModal()">Ver más</button>
-        </div>
+      <div style="background: #fff; padding: 25px; border-radius: 8px; max-width: 650px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative;">
+        <span onclick="document.getElementById('modal-todos-blogs').style.display='none'" style="position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #333; font-weight: bold;">&times;</span>
+        <h2 style="color: #3d2354; margin-bottom: 15px; font-size: 1.4rem;">📚 Todos los Consejos y Artículos</h2>
+        <div id="lista-completa-blogs" style="display: flex; flex-direction: column; gap: 12px;"></div>
       </div>
     `;
     document.body.appendChild(modal);
   }
 
-  document.getElementById("lector-titulo").textContent = articulo.titulo;
-  document.getElementById("lector-categoria").textContent = `Categoría: ${articulo.categoria || 'General'}`;
-  
-  const contenidoDiv = document.getElementById("lector-contenido");
-  const contenidoTexto = articulo.contenido || articulo.texto || articulo.resumen || "Contenido no disponible.";
-  
-  // Usamos textContent para que respete los espacios y saltos de línea del admin de forma segura
-  contenidoDiv.textContent = contenidoTexto;
+  const contenedorLista = document.getElementById("lista-completa-blogs");
+  contenedorLista.innerHTML = listaArticulosBlogGlobal.map(art => `
+    <div onclick="document.getElementById('modal-todos-blogs').style.display='none'; abrirModalBlog(${JSON.stringify(art).replace(/'/g, "&apos;").replace(/"/g, "&quot;")})" style="display: flex; gap: 12px; background: #fff0f5; padding: 10px; border-radius: 6px; cursor: pointer; align-items: center; transition: background 0.2s;">
+      <img src="${art.imagen_url || art.imagen || art.url_imagen || art.foto || 'logo.PNG'}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;" onerror="this.src='logo.PNG';">
+      <div>
+        <span style="font-size: 0.7rem; color: #e84393; font-weight: bold;">${sanitizarTexto(art.categoria || 'Tips')}</span>
+        <h4 style="font-size: 0.95rem; color: #2f2f2f; margin: 2px 0;">${sanitizarTexto(art.titulo)}</h4>
+        <p style="font-size: 0.8rem; color: #666; margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">${sanitizarTexto(art.resumen || '')}</p>
+      </div>
+    </div>
+  `).join('');
 
-  const btnVerMasModal = document.getElementById("btn-ver-mas-modal");
-  if (contenidoTexto.length > 350) {
-    contenidoDiv.style.maxHeight = "200px";
-    contenidoDiv.style.overflow = "hidden";
-    btnVerMasModal.style.display = "inline-block";
-    btnVerMasModal.innerText = "Ver más";
-  } else {
-    contenidoDiv.style.maxHeight = "none";
-    contenidoDiv.style.overflow = "visible";
-    btnVerMasModal.style.display = "none";
-  }
-  
   modal.style.display = "flex";
-}
-
-// Función auxiliar para expandir o contraer el texto largo en el modal
-function alternarTextoModal() {
-  const contenidoDiv = document.getElementById("lector-contenido");
-  const btn = document.getElementById("btn-ver-mas-modal");
-  if (contenidoDiv.style.maxHeight === "200px") {
-    contenidoDiv.style.maxHeight = "none";
-    contenidoDiv.style.overflow = "visible";
-    btn.innerText = "Ver menos";
-  } else {
-    contenidoDiv.style.maxHeight = "200px";
-    contenidoDiv.style.overflow = "hidden";
-    btn.innerText = "Ver más";
-  }
 }
 
 // ------------------- CARRITO DE COMPRAS Y MODAL DE CANTIDAD -------------------
