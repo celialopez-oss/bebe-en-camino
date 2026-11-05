@@ -268,7 +268,7 @@ function abrirModalTodosLosBlogs() {
     modal.innerHTML = `
       <div style="background: #fff; padding: 25px; border-radius: 8px; max-width: 650px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative;">
         <span onclick="document.getElementById('modal-todos-blogs').style.display='none'" style="position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #333; font-weight: bold;">&times;</span>
-        <h2 style="color: #3d2354; margin-bottom: 15px; font-size: 1.4rem;">📚 Todos los Consejos y Artículos</h2>
+        <h2 style="color: #3d2354; margin-bottom: 15px; font-size: 1.4rem;">Artículos de Interés</h2>
         <div id="lista-completa-blogs" style="display: flex; flex-direction: column; gap: 12px;"></div>
       </div>
     `;
