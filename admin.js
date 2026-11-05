@@ -165,19 +165,29 @@ function toggleVerMasAdmin() {
   loadAdminProducts();
 }
 
-function openEditModal(producto) {
-  if (!producto) return;
+async function openEditModal(producto) {
+  if (!producto) {
+    alert("No se pudieron cargar los datos del producto.");
+    return;
+  }
 
-  // Asignamos los valores de forma segura comprobando alternativas por si varían en la BD
-  document.getElementById("edit-p-id").value = producto.id || "";
-  document.getElementById("edit-p-nombre").value = producto.nombre || producto.titulo || "";
-  document.getElementById("edit-p-descripcion").value = producto.descripcion || producto.detalles || "";
-  document.getElementById("edit-p-precio").value = producto.precio || producto.price || "";
-  document.getElementById("edit-p-categoria").value = producto.categoria || producto.category || "paseo y transporte";
-  document.getElementById("edit-p-destino").value = producto.destino || producto.destino_especial || "catalogo";
-  document.getElementById("edit-p-imagen-actual").value = producto.imagen_url || producto.imagen || "";
+  // Si 'producto' es solo un ID (número), lo buscamos en la base de datos
+  let p = producto;
+  if (typeof producto !== 'object') {
+    const { data, error } = await supabaseClient.from("productos").select("*").eq("id", producto).single();
+    if (data) p = data;
+  }
 
-  // Mostrar el modal quitando la clase hidden y asegurando el display
+  // Rellenar los campos de forma segura
+  document.getElementById("edit-p-id").value = p.id || "";
+  document.getElementById("edit-p-nombre").value = p.nombre || p.titulo || "";
+  document.getElementById("edit-p-descripcion").value = p.descripcion || p.detalles || "";
+  document.getElementById("edit-p-precio").value = p.precio || p.price || "";
+  document.getElementById("edit-p-categoria").value = p.categoria || "paseo y transporte";
+  document.getElementById("edit-p-destino").value = p.destino || p.destino_especial || "catalogo";
+  document.getElementById("edit-p-imagen-actual").value = p.imagen_url || p.imagen || "";
+
+  // Mostrar el modal
   const modal = document.getElementById("edit-modal");
   if (modal) {
     modal.classList.remove("hidden");
