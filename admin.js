@@ -178,15 +178,23 @@ async function openEditModal(producto) {
     if (data) p = data;
   }
 
-  // Rellenar los campos de forma segura
+ // Rellenar los campos de forma segura
   document.getElementById("edit-p-id").value = p.id || "";
   document.getElementById("edit-p-nombre").value = p.nombre || p.titulo || "";
   document.getElementById("edit-p-descripcion").value = p.descripcion || p.detalles || "";
   document.getElementById("edit-p-precio").value = p.precio || p.price || "";
-  document.getElementById("edit-p-categoria").value = p.categoria || "paseo y transporte";
+
+  const categoriaProd = p.categoria || "paseo y transporte";
+  document.getElementById("edit-p-categoria").value = categoriaProd;
+  poblarSelectSubcategoria(
+    document.getElementById("edit-p-subcategoria"),
+    categoriaProd,
+    p.subcategoria || ""
+  );
+
   document.getElementById("edit-p-destino").value = p.destino || p.destino_especial || "catalogo";
   document.getElementById("edit-p-imagen-actual").value = p.imagen_url || p.imagen || "";
-
+  
   // Mostrar el modal
   const modal = document.getElementById("edit-modal");
   if (modal) {
@@ -591,14 +599,17 @@ document.addEventListener("DOMContentLoaded", () => {
           imagenUrlFinal = await uploadImageToStorage(fileInput);
         }
 
-        const nuevoProducto = {
-          nombre: document.getElementById("p-nombre").value,
-          descripcion: document.getElementById("p-descripcion").value,
-          precio: parseFloat(document.getElementById("p-precio").value),
-          categoria: document.getElementById("p-categoria").value,
-          destino: document.getElementById("p-destino").value,
-          imagen_url: imagenUrlFinal
-        };
+       const subEl = document.getElementById("p-subcategoria");
+
+const nuevoProducto = {
+  nombre: document.getElementById("p-nombre").value,
+  descripcion: document.getElementById("p-descripcion").value,
+  precio: parseFloat(document.getElementById("p-precio").value),
+  categoria: document.getElementById("p-categoria").value,
+  subcategoria: subEl && subEl.value ? subEl.value : null,
+  destino: document.getElementById("p-destino").value,
+  imagen_url: imagenUrlFinal
+};
 
         const { error } = await supabaseClient.from("productos").insert([nuevoProducto]);
 
@@ -607,6 +618,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           alert("¡Producto guardado con éxito!");
           productForm.reset();
+          poblarSelectSubcategoria(document.getElementById("p-subcategoria"), "");         
           loadAdminProducts(); // Recarga la tabla de administración automáticamente
         }
       } catch (err) {
@@ -617,6 +629,99 @@ document.addEventListener("DOMContentLoaded", () => {
           saveBtn.textContent = "Guardar Producto";
         }
       }
+    });
+  }
+});
+
+// ------------------- SUBCATEGORÍAS DINÁMICAS (CREAR PRODUCTO) -------------------
+const SUBCATEGORIAS_POR_CATEGORIA = {
+  'paseo y transporte': [
+    'Carros Eléctricos',
+    'Motos Eléctricas',
+    'Correpasillos',
+    'Coches',
+    'Triciclos'
+  ],
+  'dormitorio y descanso': [
+    'Cuna - Corral',
+    'Corral - Colecho',
+    'Mecedoras',
+    'Accesorios de cuna'
+  ],
+  'alimentacion y lactancia': [
+    'Sillas de comer',
+    'Platos y vasos',
+    'Extractores de leche',
+    'Esterilizadores',
+    'Biberones'
+  ],
+  'juguetes y estimulacion': [
+    'Columpios 3en1',
+    'Corral de Juegos',
+    'Andadores',
+    'Gym',
+    'Caminadores',
+    'Flotadores',
+    'Juguetes',
+    'Mordedores'
+  ],
+  'higiene y cuidado del bebe': [
+    'Bañeras',
+    'Bacenillas',
+    'Urinarios',
+    'Accesorios de baño'
+  ],
+  'ropa y moda': [],
+  'seguridad para el bebé': []
+};
+
+function poblarSelectSubcategoria(selectSubEl, categoriaValor, subcategoriaActual = '') {
+  if (!selectSubEl) return;
+  selectSubEl.innerHTML = '';
+
+  if (!categoriaValor) {
+    selectSubEl.disabled = true;
+    selectSubEl.innerHTML = '<option value="">Selecciona primero una categoría</option>';
+    return;
+  }
+
+  const lista = SUBCATEGORIAS_POR_CATEGORIA[categoriaValor] || [];
+
+  if (lista.length === 0) {
+    selectSubEl.disabled = true;
+    selectSubEl.innerHTML = '<option value="">Sin subcategorías disponibles</option>';
+    return;
+  }
+
+  selectSubEl.disabled = false;
+  selectSubEl.innerHTML = '<option value="">Selecciona una subcategoría (opcional)</option>';
+
+  lista.forEach((sub) => {
+    const opt = document.createElement('option');
+    opt.value = sub;
+    opt.textContent = sub;
+    if (subcategoriaActual && subcategoriaActual === sub) {
+      opt.selected = true;
+    }
+    selectSubEl.appendChild(opt);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const catCrear = document.getElementById("p-categoria");
+  const subCrear = document.getElementById("p-subcategoria");
+
+  if (catCrear && subCrear) {
+    catCrear.addEventListener("change", (e) => {
+      poblarSelectSubcategoria(subCrear, e.target.value);
+    });
+  }
+  const catEditar = document.getElementById("edit-p-categoria");
+  const subEditar = document.getElementById("edit-p-subcategoria");
+
+  if (catEditar && subEditar) {
+    catEditar.addEventListener("change", (e) => {
+      poblarSelectSubcategoria(subEditar, e.target.value);
     });
   }
 });

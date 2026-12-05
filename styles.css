@@ -646,3 +646,55 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+}
+
+.cat-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.subcat-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 195px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  padding: 6px;
+  z-index: 999;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Mostrar al pasar el cursor en escritorio o al mantener abierto en móvil */
+.cat-dropdown:hover .subcat-menu,
+.cat-dropdown.open .subcat-menu {
+  display: flex;
+}
+
+.subcat-menu button {
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #2d3748;
+  cursor: pointer;
+}
+
+.subcat-menu button:hover {
+  background: #fff0f5;
+  color: #e84393;
+  font-weight: 600;
+}

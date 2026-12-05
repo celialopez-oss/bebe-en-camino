@@ -120,41 +120,93 @@ function renderizarNuestrosProductosFiltrados(listaRestantes) {
   }
 }
 
-// Cambiar de categoría desde la barra de herramientas
-function filterByCategory(cat, btnElement) {
-  selectedCategory = cat;
-  productosMostradosCount = 6;
+let selectedSubcategory = null;
 
-  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-  if (btnElement) btnElement.classList.add('active');
+// Helper reutilizable para filtrar por categoría, subcategoría y texto
+function obtenerProductosFiltrados() {
+  const searchInput = document.getElementById("search-bar");
+  const query = searchInput
+    ? sanitizarTexto(searchInput.value).toLowerCase().trim()
+    : "";
 
-  renderizarSeccionesGenerales();
-}
-
-// Búsqueda en tiempo real por texto
-function filterProducts() {
-  const query = sanitizarTexto(document.getElementById("search-bar").value).toLowerCase().trim();
-  
-  let baseList = todosLosProductos.filter(p => {
+  let baseList = todosLosProductos.filter((p) => {
     const dest = p.destino ? p.destino.toLowerCase().trim() : "catalogo";
     return dest === "catalogo";
   });
 
-  if (selectedCategory !== 'todos') {
-    baseList = baseList.filter(p => (p.categoria || "").toLowerCase().trim() === selectedCategory.toLowerCase().trim());
+  if (selectedCategory && selectedCategory !== "todos") {
+    baseList = baseList.filter(
+      (p) => (p.categoria || "").toLowerCase().trim() === selectedCategory.toLowerCase().trim()
+    );
   }
 
-  const filtered = baseList.filter(p => 
-    (p.nombre && p.nombre.toLowerCase().includes(query)) || 
-    (p.descripcion && p.descripcion.toLowerCase().includes(query))
-  );
+  if (selectedSubcategory) {
+    baseList = baseList.filter(
+      (p) => (p.subcategoria || "").toLowerCase().trim() === selectedSubcategory.toLowerCase().trim()
+    );
+  }
+
+  if (query) {
+    baseList = baseList.filter(
+      (p) =>
+        (p.nombre && p.nombre.toLowerCase().includes(query)) ||
+        (p.descripcion && p.descripcion.toLowerCase().includes(query))
+    );
+  }
+
+  return baseList;
+}
+
+function handleCategoryClick(cat, btnElement) {
+  selectedSubcategory = null;
+  filterByCategory(cat, btnElement);
+}
+
+// Cambiar de categoría desde la barra de herramientas
+function filterByCategory(cat, btnElement) {
+  selectedCategory = cat;
+  selectedSubcategory = null;
+  productosMostradosCount = 6;
+
+  document.querySelectorAll(".cat-btn, .subcat-menu button").forEach((b) => b.classList.remove("active"));
+  if (btnElement) btnElement.classList.add("active");
+
+  renderizarSeccionesGenerales();
+}
+
+// Filtrar por categoría + subcategoría
+function filterBySubcategory(cat, subcat, btnElement) {
+  selectedCategory = cat;
+  selectedSubcategory = subcat;
+  productosMostradosCount = 6;
+
+  document.querySelectorAll(".cat-btn, .subcat-menu button").forEach((b) => b.classList.remove("active"));
+  if (btnElement) {
+    btnElement.classList.add("active");
+    const parentCatBtn = btnElement.closest(".cat-dropdown")?.querySelector(".cat-btn");
+    if (parentCatBtn) parentCatBtn.classList.add("active");
+  }
+
+  const dropdown = btnElement?.closest(".cat-dropdown");
+  if (dropdown) dropdown.classList.remove("open");
+
+  renderizarSeccionesGenerales();
+}
+
+// Búsqueda en tiempo real por texto y filtros activos
+function filterProducts() {
+  const filtered = obtenerProductosFiltrados();
 
   const loNuevoContainer = document.getElementById("lo-nuevo-grid");
   if (loNuevoContainer) {
-    loNuevoContainer.innerHTML = filtered.slice(0, 3).map(prod => generarTarjetaProducto(prod)).join('') || "<p>No se encontraron novedades.</p>";
+    loNuevoContainer.innerHTML =
+      filtered.slice(0, 3).map((prod) => generarTarjetaProducto(prod)).join("") ||
+      "<p>No se encontraron novedades.</p>";
   }
 
-  renderizarNuestrosProductosFiltrados(filtered.slice(3));
+  if (typeof renderizarNuestrosProductosFiltrados === "function") {
+    renderizarNuestrosProductosFiltrados(filtered.slice(3));
+  }
 }
 
 // Botón "Ver más" de productos

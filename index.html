@@ -81,16 +81,68 @@
       <!-- Barra de Búsqueda y Filtros por Categoría -->
       <div class="toolbar">
         <input type="text" id="search-bar" placeholder="🔍 Buscar productos..." oninput="filterProducts()">
-        <div class="category-filters">
-          <button class="cat-btn active" onclick="filterByCategory('todos', this)">Todos</button>
-          <button class="cat-btn" onclick="filterByCategory('paseo y transporte', this)">Paseo y transporte</button>
-          <button class="cat-btn" onclick="filterByCategory('dormitorio y descanso', this)">Dormitorio y descanso</button>
-          <button class="cat-btn" onclick="filterByCategory('alimentacion y lactancia', this)">Alimentación y lactancia</button>
-          <button class="cat-btn" onclick="filterByCategory('juguetes y estimulacion', this)">Juguetes y estimulación</button>
-          <button class="cat-btn" onclick="filterByCategory('higiene y cuidado del bebe', this)">Higiene y cuidado del bebé</button>
-          <button class="cat-btn" onclick="filterByCategory('ropa y moda', this)">Ropa y moda</button>
-          <button class="cat-btn" onclick="filterByCategory('seguridad para el bebé', this)">Seguridad para el bebé</button>
-        </div>
+       <div class="category-filters">
+  <button class="cat-btn active" onclick="filterByCategory('todos', this)">Todos</button>
+
+  <div class="cat-dropdown">
+    <button class="cat-btn" onclick="handleCategoryClick('paseo y transporte', this)">Paseo y transporte ▾</button>
+    <div class="subcat-menu">
+      <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Carros Eléctricos', this)">Carros Eléctricos</button>
+      <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Motos Eléctricas', this)">Motos Eléctricas</button>
+      <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Correpasillos', this)">Correpasillos</button>
+      <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Coches', this)">Coches</button>
+      <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Triciclos', this)">Triciclos</button>
+    </div>
+  </div>
+
+  <div class="cat-dropdown">
+    <button class="cat-btn" onclick="handleCategoryClick('dormitorio y descanso', this)">Dormitorio y descanso ▾</button>
+    <div class="subcat-menu">
+      <button type="button" onclick="filterBySubcategory('dormitorio y descanso', 'Cuna - Corral', this)">Cuna - Corral</button>
+      <button type="button" onclick="filterBySubcategory('dormitorio y descanso', 'Corral - Colecho', this)">Corral - Colecho</button>
+      <button type="button" onclick="filterBySubcategory('dormitorio y descanso', 'Mecedoras', this)">Mecedoras</button>
+      <button type="button" onclick="filterBySubcategory('dormitorio y descanso', 'Accesorios de cuna', this)">Accesorios de cuna</button>
+    </div>
+  </div>
+
+  <div class="cat-dropdown">
+    <button class="cat-btn" onclick="handleCategoryClick('alimentacion y lactancia', this)">Alimentación y lactancia ▾</button>
+    <div class="subcat-menu">
+      <button type="button" onclick="filterBySubcategory('alimentacion y lactancia', 'Sillas de comer', this)">Sillas de comer</button>
+      <button type="button" onclick="filterBySubcategory('alimentacion y lactancia', 'Platos y vasos', this)">Platos y vasos</button>
+      <button type="button" onclick="filterBySubcategory('alimentacion y lactancia', 'Extractores de leche', this)">Extractores de leche</button>
+      <button type="button" onclick="filterBySubcategory('alimentacion y lactancia', 'Esterilizadores', this)">Esterilizadores</button>
+      <button type="button" onclick="filterBySubcategory('alimentacion y lactancia', 'Biberones', this)">Biberones</button>
+    </div>
+  </div>
+
+  <div class="cat-dropdown">
+    <button class="cat-btn" onclick="handleCategoryClick('juguetes y estimulacion', this)">Juguetes y estimulación ▾</button>
+    <div class="subcat-menu">
+      <button type="button" onclick="filterBySubcategory('juguetes y estimulacion', 'Columpios 3en1', this)">Columpios 3en1</button>
+      <button type="button" onclick="filterBySubcategory('juguetes y estimulacion', 'Corral de Juegos', this)">Corral de Juegos</button>
+      <button type="button" onclick="filterBySubcategory('juguetes y estimulacion', 'Andadores', this)">Andadores</button>
+      <button type="button" onclick="filterBySubcategory('juguetes y estimulacion', 'Gym', this)">Gym</button>
+      <button type="button" onclick="filterBySubcategory('juguetes y estimulacion', 'Caminadores', this)">Caminadores</button>
+      <button type="button" onclick="filterBySubcategory('juguetes y estimulacion', 'Flotadores', this)">Flotadores</button>
+      <button type="button" onclick="filterBySubcategory('juguetes y estimulacion', 'Juguetes', this)">Juguetes</button>
+      <button type="button" onclick="filterBySubcategory('juguetes y estimulacion', 'Mordedores', this)">Mordedores</button>
+    </div>
+  </div>
+
+  <div class="cat-dropdown">
+    <button class="cat-btn" onclick="handleCategoryClick('higiene y cuidado del bebe', this)">Higiene y cuidado del bebé ▾</button>
+    <div class="subcat-menu">
+      <button type="button" onclick="filterBySubcategory('higiene y cuidado del bebe', 'Bañeras', this)">Bañeras</button>
+      <button type="button" onclick="filterBySubcategory('higiene y cuidado del bebe', 'Bacenillas', this)">Bacenillas</button>
+      <button type="button" onclick="filterBySubcategory('higiene y cuidado del bebe', 'Urinarios', this)">Urinarios</button>
+      <button type="button" onclick="filterBySubcategory('higiene y cuidado del bebe', 'Accesorios de baño', this)">Accesorios de baño</button>
+    </div>
+  </div>
+
+  <button class="cat-btn" onclick="filterByCategory('ropa y moda', this)">Ropa y moda</button>
+  <button class="cat-btn" onclick="filterByCategory('seguridad para el bebé', this)">Seguridad para el bebé</button>
+</div>
       </div>
 
       <!-- Sección: Lo Nuevo -->
