@@ -70,23 +70,20 @@ async function fetchProductosTienda() {
 }
 
 function renderizarSeccionesGenerales() {
-  let productosBase = todosLosProductos.filter(p => {
-    const dest = p.destino ? p.destino.toLowerCase().trim() : "catalogo";
-    return dest === "catalogo";
-  });
-
-  if (selectedCategory !== 'todos') {
-    productosBase = productosBase.filter(p => {
-      const cat = p.categoria ? p.categoria.toLowerCase().trim() : "";
-      return cat === selectedCategory.toLowerCase().trim();
-    });
-  }
+  const productosBase = typeof obtenerProductosFiltrados === "function"
+    ? obtenerProductosFiltrados()
+    : todosLosProductos.filter(p => {
+        const dest = p.destino ? p.destino.toLowerCase().trim() : "catalogo";
+        return dest === "catalogo";
+      });
 
   const loNuevoContainer = document.getElementById("lo-nuevo-grid");
   if (loNuevoContainer) {
     const productosNuevos = productosBase.slice(0, 3);
     if (productosNuevos.length === 0) {
-      loNuevoContainer.innerHTML = "<p>No hay novedades disponibles en esta categoría.</p>";
+      loNuevoContainer.innerHTML = selectedSubcategory
+        ? "<p>No hay novedades disponibles en esta subcategoría.</p>"
+        : "<p>No hay novedades disponibles en esta categoría.</p>";
     } else {
       loNuevoContainer.innerHTML = productosNuevos.map(prod => generarTarjetaProducto(prod)).join('');
     }
