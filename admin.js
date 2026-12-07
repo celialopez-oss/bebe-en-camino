@@ -87,7 +87,7 @@ async function loadAdminProducts() {
     const { data: productos, error } = await supabaseClient
       .from("productos")
       .select("*")
-      .order("id", { ascending: false }); // Ordenados del más nuevo al más antiguo
+      .order("id", { ascending: false });
 
     if (error) {
       console.error("Error al cargar productos en admin:", error);
@@ -95,9 +95,43 @@ async function loadAdminProducts() {
     }
 
     if (!productos || productos.length === 0) {
-      tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>No hay productos registrados.</td></tr>";
+      tbody.innerHTML = "<tr><td colspan='7' style='text-align:center;'>No hay productos registrados.</td></tr>";
       return;
     }
+
+    const productosAMostrar = mostrarTodosLosProductosAdmin ? productos : productos.slice(0, 3);
+
+    // Orden de columnas:
+    // 1. Imagen | 2. Nombre | 3. Precio | 4. Categoría | 5. Subcategoría | 6. Destino | 7. Acciones
+    tbody.innerHTML = productosAMostrar.map(prod => {
+      const img = prod.imagen_url || prod.imagen || 'logo.PNG';
+      const precio = parseFloat(prod.precio || 0).toFixed(2);
+      const subcatTexto = prod.subcategoria
+        ? `<span style="background: #f0f4ff; color: #3b5bdb; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">${prod.subcategoria}</span>`
+        : `<span style="color: #999; font-size: 0.8rem;">—</span>`;
+
+      return `
+        <tr>
+          <td style="text-align: center;"><img src="${img}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" onerror="this.src='logo.PNG';"></td>
+          <td><strong>${prod.nombre || ''}</strong></td>
+          <td>$${precio}</td>
+          <td><span style="background: #fff0f5; color: #e84393; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">${prod.categoria || 'General'}</span></td>
+          <td>${subcatTexto}</td>
+          <td><span style="background: #edf2f7; color: #4a5568; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem;">${prod.destino || 'catalogo'}</span></td>
+          <td>
+            <button class="edit-btn" onclick="openEditModal(${prod.id})">Editar</button>
+            <button class="delete-btn" onclick="deleteProduct(${prod.id})">Eliminar</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    actualizarBotonVerMasAdmin(productos.length);
+
+  } catch (err) {
+    console.error("Excepción al cargar inventario:", err);
+  }
+}
 
     // Determinar cuántos productos mostrar (los 3 últimos o todos)
     const productosAMostrar = mostrarTodosLosProductosAdmin ? productos : productos.slice(0, 3);
@@ -227,13 +261,14 @@ document.getElementById("edit-product-form").addEventListener("submit", async (e
     }
 
     const productoActualizado = {
-      nombre: document.getElementById("edit-p-nombre").value,
-      descripcion: document.getElementById("edit-p-descripcion").value,
-      precio: parseFloat(document.getElementById("edit-p-precio").value),
-      categoria: document.getElementById("edit-p-categoria").value,
-      destino: document.getElementById("edit-p-destino").value,
-      imagen_url: imagenUrl
-    };
+  nombre: document.getElementById("edit-p-nombre").value,
+  descripcion: document.getElementById("edit-p-descripcion").value,
+  precio: parseFloat(document.getElementById("edit-p-precio").value),
+  categoria: document.getElementById("edit-p-categoria").value,
+  subcategoria: document.getElementById("edit-p-subcategoria")?.value || null,
+  destino: document.getElementById("edit-p-destino").value,
+  imagen_url: imagenUrl
+};
 
     const { error } = await supabaseClient
       .from("productos")
