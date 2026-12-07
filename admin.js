@@ -101,8 +101,6 @@ async function loadAdminProducts() {
 
     const productosAMostrar = mostrarTodosLosProductosAdmin ? productos : productos.slice(0, 3);
 
-    // Orden de columnas:
-    // 1. Imagen | 2. Nombre | 3. Precio | 4. Categoría | 5. Subcategoría | 6. Destino | 7. Acciones
     tbody.innerHTML = productosAMostrar.map(prod => {
       const img = prod.imagen_url || prod.imagen || 'logo.PNG';
       const precio = parseFloat(prod.precio || 0).toFixed(2);
@@ -127,39 +125,6 @@ async function loadAdminProducts() {
     }).join('');
 
     actualizarBotonVerMasAdmin(productos.length);
-
-  } catch (err) {
-    console.error("Excepción al cargar inventario:", err);
-  }
-}
-
-    // Determinar cuántos productos mostrar (los 3 últimos o todos)
-    const productosAMostrar = mostrarTodosLosProductosAdmin ? productos : productos.slice(0, 3);
-
-    // Dibujar las filas respetando estrictamente el orden de los <th>:
-    // 1. Imagen | 2. Nombre | 3. Precio | 4. Categoría | 5. Destino | 6. Acciones
-    tbody.innerHTML = productosAMostrar.map(prod => {
-      const img = prod.imagen_url || prod.imagen || 'logo.PNG';
-      const precio = parseFloat(prod.precio || 0).toFixed(2);
-      
-      return `
-        <tr>
-          <td style="text-align: center;"><img src="${img}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" onerror="this.src='logo.PNG';"></td>
-          <td><strong>${prod.nombre || ''}</strong></td>
-          <td>$${precio}</td>
-          <td><span style="background: #fff0f5; color: #e84393; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">${prod.categoria || 'General'}</span></td>
-          <td><span style="background: #edf2f7; color: #4a5568; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem;">${prod.destino || 'catalogo'}</span></td>
-          <td>
-            <button class="edit-btn" onclick="openEditModal(${prod.id})">Editar</button>
-            <button class="delete-btn" onclick="deleteProduct(${prod.id})">Eliminar</button>
-          </td>
-        </tr>
-      `;
-    }).join('');
-
-    // Gestionar el botón "Ver más / Ver menos" debajo de la tabla
-    actualizarBotonVerMasAdmin(productos.length);
-
   } catch (err) {
     console.error("Excepción al cargar inventario:", err);
   }
