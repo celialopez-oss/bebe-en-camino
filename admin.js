@@ -641,7 +641,7 @@ const nuevoProducto = {
   }
 });
 
-// ------------------- SUBCATEGORÍAS DINÁMICAS (CREAR PRODUCTO) -------------------
+// ------------------- SUBCATEGORÍAS DINÁMICAS (CREAR / EDITAR PRODUCTO) -------------------
 const SUBCATEGORIAS_POR_CATEGORIA = {
   'paseo y transporte': [
     'Carros Eléctricos',
@@ -692,6 +692,16 @@ const SUBCATEGORIAS_POR_CATEGORIA = {
   ]
 };
 
+function poblarSelectSubcategoria(selectSubEl, categoriaValor, subcategoriaActual = '') {
+  if (!selectSubEl) return;
+  selectSubEl.innerHTML = '';
+
+  if (!categoriaValor) {
+    selectSubEl.disabled = true;
+    selectSubEl.innerHTML = '<option value="">Selecciona primero una categoría</option>';
+    return;
+  }
+
   const lista = SUBCATEGORIAS_POR_CATEGORIA[categoriaValor] || [];
 
   if (lista.length === 0) {
@@ -723,6 +733,7 @@ document.addEventListener("DOMContentLoaded", () => {
       poblarSelectSubcategoria(subCrear, e.target.value);
     });
   }
+
   const catEditar = document.getElementById("edit-p-categoria");
   const subEditar = document.getElementById("edit-p-subcategoria");
 
