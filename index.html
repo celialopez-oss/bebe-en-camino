@@ -137,13 +137,27 @@
       <button type="button" onclick="filterBySubcategory('higiene y cuidado del bebe', 'Bacenillas', this)">Bacenillas</button>
       <button type="button" onclick="filterBySubcategory('higiene y cuidado del bebe', 'Urinarios', this)">Urinarios</button>
       <button type="button" onclick="filterBySubcategory('higiene y cuidado del bebe', 'Accesorios de baño', this)">Accesorios de baño</button>
+      <button type="button" onclick="filterBySubcategory('higiene y cuidado del bebe', 'Cuidado del bebe', this)">Cuidado del bebé</button>
     </div>
   </div>
 
-  <button class="cat-btn" onclick="filterByCategory('ropa y moda', this)">Ropa y moda</button>
-  <button class="cat-btn" onclick="filterByCategory('seguridad para el bebé', this)">Seguridad para el bebé</button>
-</div>
-      </div>
+  <div class="cat-dropdown">
+    <button class="cat-btn" onclick="handleCategoryClick('ropa y moda', this)">Ropa y moda ▾</button>
+    <div class="subcat-menu">
+      <button type="button" onclick="filterBySubcategory('ropa y moda', 'Moda', this)">Moda</button>
+      <button type="button" onclick="filterBySubcategory('ropa y moda', 'Trajes de personajes', this)">Trajes de personajes</button>
+    </div>
+  </div>
+
+  <div class="cat-dropdown">
+    <button class="cat-btn" onclick="handleCategoryClick('seguridad para el bebé', this)">Seguridad para el bebé ▾</button>
+    <div class="subcat-menu">
+      <button type="button" onclick="filterBySubcategory('seguridad para el bebé', 'Barandas', this)">Barandas</button>
+      <button type="button" onclick="filterBySubcategory('seguridad para el bebé', 'Canguros', this)">Canguros</button>
+      <button type="button" onclick="filterBySubcategory('seguridad para el bebé', 'Puerta de seguridad', this)">Puerta de seguridad</button>
+      <button type="button" onclick="filterBySubcategory('seguridad para el bebé', 'Seguridad del bebé', this)">Seguridad del bebé</button>
+    </div>
+  </div>
 
       <!-- Sección: Lo Nuevo -->
       <section style="margin-bottom: 2rem;">

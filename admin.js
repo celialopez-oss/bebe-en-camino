@@ -225,20 +225,28 @@ document.getElementById("edit-product-form").addEventListener("submit", async (e
       if (nuevaUrl) imagenUrl = nuevaUrl;
     }
 
-    const productoActualizado = {
-  nombre: document.getElementById("edit-p-nombre").value,
-  descripcion: document.getElementById("edit-p-descripcion").value,
-  precio: parseFloat(document.getElementById("edit-p-precio").value),
-  categoria: document.getElementById("edit-p-categoria").value,
-  subcategoria: document.getElementById("edit-p-subcategoria")?.value || null,
-  destino: document.getElementById("edit-p-destino").value,
-  imagen_url: imagenUrl
-};
+  const productoActualizado = {
+        nombre: document.getElementById("edit-p-nombre").value,
+        descripcion: document.getElementById("edit-p-descripcion").value,
+        precio: parseFloat(document.getElementById("edit-p-precio").value),
+        categoria: document.getElementById("edit-p-categoria").value,
+        subcategoria: document.getElementById("edit-p-subcategoria")?.value || null,
+        destino: document.getElementById("edit-p-destino").value,
+        imagen_url: imagenUrl
+      };
 
-    const { error } = await supabaseClient
-      .from("productos")
-      .update(productoActualizado)
-      .eq("id", id);
+      console.log("Enviando a Supabase:", {
+        id,
+        subcategoria: productoActualizado.subcategoria
+      });
+
+      const { data, error } = await supabaseClient
+        .from("productos")
+        .update(productoActualizado)
+        .eq("id", id)
+        .select();
+
+      console.log("Respuesta de Supabase:", { data, error });
 
     if (error) {
       alert("Error al actualizar: " + error.message);
@@ -669,21 +677,20 @@ const SUBCATEGORIAS_POR_CATEGORIA = {
     'Bañeras',
     'Bacenillas',
     'Urinarios',
-    'Accesorios de baño'
+    'Accesorios de baño',
+    'Cuidado del bebé'
   ],
-  'ropa y moda': [],
-  'seguridad para el bebé': []
+  'ropa y moda': [
+    'Moda',
+    'Trajes de personajes'
+  ],
+  'seguridad para el bebé': [
+    'Barandas',
+    'Canguros',
+    'Puerta de seguridad',
+    'Seguridad del bebé'
+  ]
 };
-
-function poblarSelectSubcategoria(selectSubEl, categoriaValor, subcategoriaActual = '') {
-  if (!selectSubEl) return;
-  selectSubEl.innerHTML = '';
-
-  if (!categoriaValor) {
-    selectSubEl.disabled = true;
-    selectSubEl.innerHTML = '<option value="">Selecciona primero una categoría</option>';
-    return;
-  }
 
   const lista = SUBCATEGORIAS_POR_CATEGORIA[categoriaValor] || [];
 
