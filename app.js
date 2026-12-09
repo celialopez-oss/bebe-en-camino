@@ -62,6 +62,7 @@ async function fetchProductosTienda() {
 
     todosLosProductos = data;
     renderizarSeccionesGenerales();
+    restaurarEstadoCatalogoSiExiste();
     cargarSeccionesSidebarDirecto();
 
   } catch (err) {
@@ -206,6 +207,42 @@ function filterProducts() {
   }
 }
 
+function restaurarEstadoCatalogoSiExiste() {
+  try {
+    const guardado = sessionStorage.getItem("estadoCatalogoBebe");
+    if (!guardado) return;
+
+    const estado = JSON.parse(guardado);
+    sessionStorage.removeItem("estadoCatalogoBebe");
+
+    if (estado.mostrados && typeof productosMostradosCount !== "undefined") {
+      productosMostradosCount = Math.max(productosMostradosCount, estado.mostrados);
+    }
+
+    if (estado.subcategoria && typeof filterBySubcategory === "function") {
+      const btnSubcat = Array.from(document.querySelectorAll(".subcat-menu button")).find(
+        (b) => b.textContent.trim().toLowerCase() === String(estado.subcategoria).toLowerCase().trim()
+      );
+      filterBySubcategory(estado.categoria, estado.subcategoria, btnSubcat || null);
+    } else if (estado.categoria && estado.categoria !== "todos" && typeof filterByCategory === "function") {
+      const btnCat = Array.from(document.querySelectorAll(".cat-btn")).find(
+        (b) => b.textContent.trim().toLowerCase() === String(estado.categoria).toLowerCase().trim()
+      );
+      filterByCategory(estado.categoria, btnCat || null);
+    } else {
+      renderizarSeccionesGenerales();
+    }
+
+    if (typeof estado.scrollY === "number") {
+      setTimeout(() => {
+        window.scrollTo({ top: estado.scrollY, behavior: "instant" });
+      }, 120);
+    }
+  } catch (e) {
+    console.warn("No se pudo restaurar el estado del catálogo:", e);
+  }
+}
+
 // Botón "Ver más" de productos
 function cargarMasProductos() {
   productosMostradosCount += 6;
@@ -218,7 +255,7 @@ function generarTarjetaProducto(prod) {
   
   return `
     <div class="product-card" style="position: relative; cursor: pointer;">
-      <div onclick="window.location.href='producto.html?id=${prod.id}'">
+      <div onclick="irADetalleProducto('${prod.id}')">
         <img src="${imagen}" alt="${prod.nombre}" onerror="this.onerror=null; this.src='logo.PNG';" style="width: 100%; height: 180px; object-fit: cover; border-radius: 4px;">
         <h3 style="margin: 8px 0 4px; font-size: 1rem;">${prod.nombre}</h3>
         <div style="font-size: 0.8rem; color: #666; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${prod.descripcion || ''}</div>
@@ -229,6 +266,21 @@ function generarTarjetaProducto(prod) {
       </div>
     </div>
   `;
+}
+
+function irADetalleProducto(id) {
+  try {
+    const estadoCatalogo = {
+      categoria: typeof selectedCategory !== "undefined" ? selectedCategory : null,
+      subcategoria: typeof selectedSubcategory !== "undefined" ? selectedSubcategory : null,
+      mostrados: typeof productosMostradosCount !== "undefined" ? productosMostradosCount : 6,
+      scrollY: window.scrollY || 0
+    };
+    sessionStorage.setItem("estadoCatalogoBebe", JSON.stringify(estadoCatalogo));
+  } catch (e) {
+    console.warn("No se pudo guardar el estado del catálogo:", e);
+  }
+  window.location.href = `producto.html?id=${id}`;
 }
 
 // 1. Cargar los artículos desde Supabase
