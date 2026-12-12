@@ -710,7 +710,6 @@ const SUBCATEGORIAS_POR_CATEGORIA = {
     'Triciclos'
   ],
   'dormitorio y descanso': [
-    'Cuna - Corral',
     'Corral - Colecho',
     'Mecedoras',
     'Accesorios de cuna'
@@ -720,7 +719,8 @@ const SUBCATEGORIAS_POR_CATEGORIA = {
     'Platos y vasos',
     'Extractores de leche',
     'Esterilizadores',
-    'Biberones'
+    'Biberones',
+    'Accesorios de lactancia',
   ],
   'juguetes y estimulacion': [
     'Columpios 3en1',
