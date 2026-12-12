@@ -94,9 +94,29 @@
 
     <h3 style="margin-top: 2rem;">Inventario de Productos</h3>
 
-<!-- Buscador añadido -->
-<div style="margin: 15px 0;">
-  <input type="text" id="buscador-inventario" placeholder="🔍 Buscar producto en el inventario..." onkeyup="filtrarInventarioAdmin()" style="width: 100%; max-width: 400px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem;">
+<!-- Buscador y filtro por columna en Inventario de Productos -->
+<div style="margin: 15px 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+  <select
+    id="filtro-columna-inventario"
+    onchange="filtrarInventarioAdmin()"
+    style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem; background: #fff;"
+  >
+    <option value="todas">Todas las columnas</option>
+    <option value="nombre">Nombre</option>
+    <option value="precio">Precio</option>
+    <option value="categoria">Categoría</option>
+    <option value="subcategoria">Subcategoría</option>
+    <option value="destino">Destino</option>
+  </select>
+
+  <input
+    type="text"
+    id="buscador-inventario"
+    placeholder="🔍 Buscar producto en el inventario..."
+    oninput="filtrarInventarioAdmin()"
+    onkeyup="filtrarInventarioAdmin()"
+    style="flex: 1; min-width: 220px; max-width: 420px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem;"
+  >
 </div>
 
 <table class="item-list-table">

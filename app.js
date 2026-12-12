@@ -120,6 +120,14 @@ function renderizarNuestrosProductosFiltrados(listaRestantes) {
 
 let selectedSubcategory = null;
 
+function normalizarFiltro(valor) {
+  return String(valor || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 // Helper reutilizable para filtrar por categoría, subcategoría y texto
 function obtenerProductosFiltrados() {
   const searchInput = document.getElementById("search-bar");
@@ -132,15 +140,15 @@ function obtenerProductosFiltrados() {
     return dest === "catalogo";
   });
 
-  if (selectedCategory && selectedCategory !== "todos") {
+  if (selectedCategory && normalizarFiltro(selectedCategory) !== "todos") {
     baseList = baseList.filter(
-      (p) => (p.categoria || "").toLowerCase().trim() === selectedCategory.toLowerCase().trim()
+      (p) => normalizarFiltro(p.categoria) === normalizarFiltro(selectedCategory)
     );
   }
 
   if (selectedSubcategory) {
     baseList = baseList.filter(
-      (p) => (p.subcategoria || "").toLowerCase().trim() === selectedSubcategory.toLowerCase().trim()
+      (p) => normalizarFiltro(p.subcategoria) === normalizarFiltro(selectedSubcategory)
     );
   }
 

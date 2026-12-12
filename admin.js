@@ -78,6 +78,7 @@ async function uploadImageToStorage(fileInput) {
 }
 
 let mostrarTodosLosProductosAdmin = false; // Estado para el botón Ver más
+let todosLosProductosAdmin = [];
 
 async function loadAdminProducts() {
   const tbody = document.getElementById("product-list");
@@ -94,37 +95,15 @@ async function loadAdminProducts() {
       return;
     }
 
-    if (!productos || productos.length === 0) {
+    todosLosProductosAdmin = productos || [];
+
+    if (todosLosProductosAdmin.length === 0) {
       tbody.innerHTML = "<tr><td colspan='7' style='text-align:center;'>No hay productos registrados.</td></tr>";
+      actualizarBotonVerMasAdmin(0);
       return;
     }
 
-    const productosAMostrar = mostrarTodosLosProductosAdmin ? productos : productos.slice(0, 3);
-
-    tbody.innerHTML = productosAMostrar.map(prod => {
-      const img = prod.imagen_url || prod.imagen || 'logo.PNG';
-      const precio = parseFloat(prod.precio || 0).toFixed(2);
-      const subcatTexto = prod.subcategoria
-        ? `<span style="background: #f0f4ff; color: #3b5bdb; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">${prod.subcategoria}</span>`
-        : `<span style="color: #999; font-size: 0.8rem;">—</span>`;
-
-      return `
-        <tr>
-          <td style="text-align: center;"><img src="${img}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" onerror="this.src='logo.PNG';"></td>
-          <td><strong>${prod.nombre || ''}</strong></td>
-          <td>$${precio}</td>
-          <td><span style="background: #fff0f5; color: #e84393; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">${prod.categoria || 'General'}</span></td>
-          <td>${subcatTexto}</td>
-          <td><span style="background: #edf2f7; color: #4a5568; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem;">${prod.destino || 'catalogo'}</span></td>
-          <td>
-            <button class="edit-btn" onclick="openEditModal(${prod.id})">Editar</button>
-            <button class="delete-btn" onclick="deleteProduct(${prod.id})">Eliminar</button>
-          </td>
-        </tr>
-      `;
-    }).join('');
-
-    actualizarBotonVerMasAdmin(productos.length);
+    filtrarInventarioAdmin();
   } catch (err) {
     console.error("Excepción al cargar inventario:", err);
   }
@@ -515,20 +494,100 @@ async function logout() {
   location.reload();
 }
 
-function filtrarInventarioAdmin() {
-  const textoBusqueda = document.getElementById("buscador-inventario").value.toLowerCase().trim();
-  const filas = document.querySelectorAll("#product-list tr");
+function normalizarAdmin(valor) {
+  return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
 
-  filas.forEach(fila => {
-    // Buscamos en todo el contenido de la fila (nombre, categoría, precio, etc.)
-    const contenidoFila = fila.textContent.toLowerCase();
-    
-    if (contenidoFila.includes(textoBusqueda)) {
-      fila.style.display = ""; // Muestra la fila si coincide
-    } else {
-      fila.style.display = "none"; // Oculta la fila si no coincide
-    }
+function obtenerTextoColumnaAdmin(prod, columna) {
+  switch (columna) {
+    case "nombre":
+      return prod.nombre || "";
+    case "precio":
+      return prod.precio != null ? String(prod.precio) : "";
+    case "categoria":
+      return prod.categoria || "";
+    case "subcategoria":
+      return prod.subcategoria || "";
+    case "destino":
+      return prod.destino || "catalogo";
+    case "todas":
+    default:
+      return [
+        prod.nombre || "",
+        prod.precio != null ? String(prod.precio) : "",
+        prod.categoria || "",
+        prod.subcategoria || "",
+        prod.destino || "catalogo"
+      ].join(" ");
+  }
+}
+
+function renderizarFilasInventarioAdmin(lista) {
+  const tbody = document.getElementById("product-list");
+  if (!tbody) return;
+
+  if (!lista || lista.length === 0) {
+    tbody.innerHTML = "<tr><td colspan='7' style='text-align:center;'>No se encontraron productos con ese filtro.</td></tr>";
+    return;
+  }
+
+  tbody.innerHTML = lista.map(prod => {
+    const img = prod.imagen_url || prod.imagen || 'logo.PNG';
+    const precio = parseFloat(prod.precio || 0).toFixed(2);
+    const subcatTexto = prod.subcategoria
+      ? `<span style="background: #f0f4ff; color: #3b5bdb; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">${prod.subcategoria}</span>`
+      : `<span style="color: #999; font-size: 0.8rem;">—</span>`;
+
+    return `
+      <tr>
+        <td style="text-align: center;"><img src="${img}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" onerror="this.src='logo.PNG';"></td>
+        <td><strong>${prod.nombre || ''}</strong></td>
+        <td>$${precio}</td>
+        <td><span style="background: #fff0f5; color: #e84393; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">${prod.categoria || 'General'}</span></td>
+        <td>${subcatTexto}</td>
+        <td><span style="background: #edf2f7; color: #4a5568; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem;">${prod.destino || 'catalogo'}</span></td>
+        <td>
+          <button class="edit-btn" onclick="openEditModal(${prod.id})">Editar</button>
+          <button class="delete-btn" onclick="deleteProduct(${prod.id})">Eliminar</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filtrarInventarioAdmin() {
+  const textoBusqueda = normalizarAdmin(
+    document.getElementById("buscador-inventario")?.value || ""
+  );
+  const columnaSeleccionada =
+    document.getElementById("filtro-columna-inventario")?.value || "todas";
+
+  const hayFiltroActivo = textoBusqueda.length > 0;
+
+  const filtrados = todosLosProductosAdmin.filter(prod => {
+    if (!hayFiltroActivo) return true;
+    const valorColumna = normalizarAdmin(obtenerTextoColumnaAdmin(prod, columnaSeleccionada));
+    return valorColumna.includes(textoBusqueda);
   });
+
+  // Si hay búsqueda activa, mostramos todos los resultados que coincidan; si no, respetamos el botón "Ver más"
+  const productosAMostrar = hayFiltroActivo || mostrarTodosLosProductosAdmin
+    ? filtrados
+    : filtrados.slice(0, 3);
+
+  renderizarFilasInventarioAdmin(productosAMostrar);
+
+  // Si está filtrando, ocultamos el botón "Ver más" para no confundir con el límite de 3
+  const contenedorBtn = document.getElementById("contenedor-ver-mas-admin");
+  if (hayFiltroActivo && contenedorBtn) {
+    contenedorBtn.style.display = "none";
+  } else {
+    actualizarBotonVerMasAdmin(filtrados.length);
+  }
 }
 
 // ------------------- EXPORTAR MENSAJES A CSV CON FILTRO DE FECHAS -------------------
