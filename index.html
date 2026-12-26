@@ -26,15 +26,14 @@
 <nav>
   <ul style="display: flex; list-style: none; gap: 1.5rem; margin: 0; padding: 0;">
     <li>
-  <button
-    type="button"
-    id="btn-menu-catalogo"
-    class="nav-link-btn"
-    onclick="abrirModalCatalogo(event)"
-    style="color: #555; font-weight: 500;"
-  >
-    Catálogo
-  </button>
+ <button
+        type="button"
+        id="btn-menu-catalogo"
+        class="nav-link-btn nav-catalogo"
+        onclick="abrirModalCatalogo(event)"
+      >
+        Catálogo
+      </button>
 </li>
     <li><a href="#quienes-somos" style="text-decoration: none; color: #555; font-weight: 500;">Quiénes Somos</a></li>
     <li><a href="#blog" style="text-decoration: none; color: #555; font-weight: 500;">Blog</a></li>
@@ -85,6 +84,30 @@
       <span class="dot" onclick="setSlide(2)"></span>
     </div>
   </section>
+
+<section class="pasos-compra" aria-label="Cómo comprar por WhatsApp">
+  <h2 class="pasos-titulo">Arma tu pedido y envíalo por WhatsApp</h2>
+  <div class="pasos-grid">
+    <div class="paso-item">
+      <span class="paso-num">1</span>
+      <div>
+        <strong>Selecciona tu producto</strong>
+      </div>
+    </div>
+    <div class="paso-item">
+      <span class="paso-num">2</span>
+      <div>
+        <strong>Agrégalo al carrito</strong>
+      </div>
+    </div>
+    <div class="paso-item">
+      <span class="paso-num">3</span>
+      <div>
+        <strong>Envíalo por WhatsApp</strong>
+      </div>
+    </div>
+  </div>
+</section>
 
   <!-- Contenido Principal (Layout de 2 Columnas) -->
   <div class="main-layout" id="productos">
