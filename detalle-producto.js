@@ -4,7 +4,35 @@ const SUPABASE_ANON_KEY = "sb_publishable_MfylsjMrOCQIK2fGwmPEdg_gXB-zhRo";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let productoActual = null;
+function convertirAEmbedDetalle(url) {
+  try {
+    const parsed = new URL(String(url).trim());
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
 
+    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+    if (host.includes("youtube.com") && parsed.searchParams.get("v")) {
+      return { tipo: "iframe", src: `https://www.youtube.com/embed/${encodeURIComponent(parsed.searchParams.get("v"))}` };
+    }
+    if (host.includes("youtube.com") && (parsed.pathname.startsWith("/shorts/") || parsed.pathname.startsWith("/embed/"))) {
+      const id = parsed.pathname.split("/").filter(Boolean).pop();
+      return { tipo: "iframe", src: `https://www.youtube.com/embed/${encodeURIComponent(id)}` };
+    }
+    if (host === "youtu.be") {
+      const id = parsed.pathname.replace("/", "").trim();
+      if (id) return { tipo: "iframe", src: `https://www.youtube.com/embed/${encodeURIComponent(id)}` };
+    }
+    if (host.includes("tiktok.com")) {
+      const match = parsed.pathname.match(/\/video\/(\d+)/);
+      if (match && match[1]) return { tipo: "iframe", src: `https://www.tiktok.com/embed/v2/${match[1]}` };
+    }
+    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(parsed.pathname)) {
+      return { tipo: "video", src: parsed.href };
+    }
+    return { tipo: "externo", src: parsed.href };
+  } catch {
+    return null;
+  }
+}
 document.addEventListener("DOMContentLoaded", async () => {
   const params = new URLSearchParams(window.location.search);
   const productoId = params.get("id");
@@ -64,7 +92,26 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     loadingEl.style.display = "none";
     detalleContainer.classList.remove("hidden");
+const videoUrl = (producto?.video_url || producto?.video || producto?.url_video || "").trim();
+      const videoWrap = document.getElementById("det-video-wrap");
+      const videoCont = document.getElementById("det-video-contenedor");
 
+      if (videoWrap && videoCont) {
+        const info = videoUrl ? convertirAEmbedDetalle(videoUrl) : null;
+        if (info && info.tipo === "iframe") {
+          videoCont.innerHTML = `<iframe src="${info.src}" style="width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+          videoWrap.classList.remove("hidden");
+        } else if (info && info.tipo === "video") {
+          videoCont.innerHTML = `<video src="${info.src}" controls playsinline style="width:100%;height:100%;object-fit:contain;"></video>`;
+          videoWrap.classList.remove("hidden");
+        } else if (info) {
+          videoCont.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:16px;"><a href="${info.src}" target="_blank" rel="noopener noreferrer" style="background:#e84393;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">Ver video en nueva pestaña</a></div>`;
+          videoWrap.classList.remove("hidden");
+        } else {
+          videoCont.innerHTML = "";
+          videoWrap.classList.add("hidden");
+        }
+      }
   } catch (err) {
     console.error("Excepción al cargar detalles:", err);
     loadingEl.innerHTML = "<p style='color: red;'>Ocurrió un error al cargar la información.</p>";

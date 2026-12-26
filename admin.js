@@ -195,6 +195,7 @@ document.getElementById("edit-product-form").addEventListener("submit", async (e
   const id = document.getElementById("edit-p-id").value;
   const imagenActual = document.getElementById("edit-p-imagen-actual").value;
   const fileInput = document.getElementById("edit-p-imagen-file");
+  const videoUrl = document.getElementById("edit-p-video-url")?.value.trim() || null;
 
   try {
     let imagenUrl = imagenActual;
@@ -211,7 +212,8 @@ document.getElementById("edit-product-form").addEventListener("submit", async (e
         categoria: document.getElementById("edit-p-categoria").value,
         subcategoria: document.getElementById("edit-p-subcategoria")?.value || null,
         destino: document.getElementById("edit-p-destino").value,
-        imagen_url: imagenUrl
+        imagen_url: imagenUrl,
+        video_url: videoUrl
       };
 
       console.log("Enviando a Supabase:", {
@@ -660,6 +662,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const fileInput = document.getElementById("p-imagen-file"); // ID del input file para la imagen del producto nuevo
         let imagenUrlFinal = "";
+        const videoUrl = document.getElementById("p-video-url")?.value.trim() || null;
 
         if (fileInput && fileInput.files && fileInput.files[0]) {
           // Usamos tu misma función segura para subir la imagen a Supabase
@@ -675,7 +678,8 @@ const nuevoProducto = {
   categoria: document.getElementById("p-categoria").value,
   subcategoria: subEl && subEl.value ? subEl.value : null,
   destino: document.getElementById("p-destino").value,
-  imagen_url: imagenUrlFinal
+  imagen_url: imagenUrlFinal,
+  video_url: videoUrl
 };
 
         const { error } = await supabaseClient.from("productos").insert([nuevoProducto]);
@@ -802,3 +806,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+

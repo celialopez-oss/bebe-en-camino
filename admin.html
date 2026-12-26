@@ -87,7 +87,8 @@
         
         <label style="font-weight: bold; margin-top: 0.3rem;">Imagen del Producto (JPG / PNG):</label>
         <input type="file" id="p-imagen-file" accept="image/*" required style="padding: 0.5rem; border: 1px dashed #ccc; border-radius: 4px;">
-
+        <label for="p-video-url" style="font-weight: bold; margin-top: 0.3rem;">Video del producto (opcional — YouTube, TikTok o MP4):</label>
+        <input type="url" id="p-video-url" placeholder="https://www.youtube.com/watch?v=... o https://www.tiktok.com/@.../video/..." style="padding: 0.8rem; border-radius: 4px; border: 1px solid #ccc;">
         <button type="submit" id="btn-save-prod" class="add-btn" style="background: #27ae60;">Guardar Producto</button>
       </form>
       <p id="product-msg" style="margin-top: 0.5rem; font-weight: bold;"></p>
@@ -238,7 +239,8 @@
         
         <label style="font-weight: bold;">Cambiar Imagen (opcional):</label>
         <input type="file" id="edit-p-imagen-file" accept="image/*" style="padding: 0.5rem; border: 1px dashed #ccc; border-radius: 4px;">
-
+        <label for="edit-p-video-url" style="font-weight: bold;">Video del producto (opcional):</label>
+        <input type="url" id="edit-p-video-url" placeholder="https://www.youtube.com/watch?v=..." style="padding: 0.6rem; border-radius: 4px; border: 1px solid #ccc;">
         <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
           <button type="submit" id="btn-update-prod" class="add-btn" style="background: #27ae60; flex: 1;">Actualizar</button>
           <button type="button" onclick="closeEditModal()" style="background: #7f8c8d; color: white; border: none; padding: 0.6rem; border-radius: 4px; cursor: pointer; flex: 1;">Cancelar</button>

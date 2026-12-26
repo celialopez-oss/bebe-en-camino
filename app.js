@@ -257,20 +257,99 @@ function cargarMasProductos() {
   renderizarSeccionesGenerales();
 }
 
+function obtenerUrlVideoProducto(prod) {
+  if (!prod) return "";
+  const raw =
+    prod.video_url ||
+    prod.video ||
+    prod.url_video ||
+    prod.video_link ||
+    "";
+  const url = String(raw).trim();
+  if (!url) return "";
+
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return "";
+    }
+    return parsed.href;
+  } catch {
+    return "";
+  }
+}
+
+function convertirAEmbedVideo(url) {
+  const limpia = (url || "").trim();
+  if (!limpia) return { tipo: "externo", src: "" };
+
+  try {
+    const parsed = new URL(limpia);
+    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+
+    if (host.includes("youtube.com") && parsed.searchParams.get("v")) {
+      const id = parsed.searchParams.get("v").trim();
+      return {
+        tipo: "iframe",
+        src: `https://www.youtube.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1`
+      };
+    }
+
+    if (
+      host.includes("youtube.com") &&
+      (parsed.pathname.startsWith("/shorts/") || parsed.pathname.startsWith("/embed/"))
+    ) {
+      const id = parsed.pathname.split("/").filter(Boolean).pop();
+      if (id) {
+        return {
+          tipo: "iframe",
+          src: `https://www.youtube.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1`
+        };
+      }
+    }
+
+    if (host === "youtu.be") {
+      const id = parsed.pathname.replace(/^\/+/, "").split("/")[0]?.trim();
+      if (id) {
+        return {
+          tipo: "iframe",
+          src: `https://www.youtube.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1`
+        };
+      }
+    }
+
+    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(parsed.pathname)) {
+      return { tipo: "video", src: parsed.href };
+    }
+
+    return { tipo: "externo", src: parsed.href };
+  } catch (err) {
+    return { tipo: "externo", src: limpia };
+  }
+}
+
 function generarTarjetaProducto(prod) {
-  const imagen = prod.imagen_url || prod.imagen || prod.url_imagen || 'logo.PNG';
+  const imagen = prod.imagen_url || prod.imagen || prod.url_imagen || "logo.PNG";
   const prodJson = JSON.stringify(prod).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
-  
+  const videoUrl = obtenerUrlVideoProducto(prod);
+
+  const botonVideoHtml = videoUrl
+    ? `<button type="button" onclick="event.stopPropagation(); abrirModalVideoProducto('${encodeURIComponent(videoUrl)}', '${sanitizarTexto(prod.nombre || "Producto")}')" style="background: #fff0f5; color: #e84393; border: 1px solid #ff85a1; padding: 5px 9px; border-radius: 4px; cursor: pointer; font-size: 0.78rem; font-weight: 600;">Ver video</button>`
+    : "";
+
   return `
     <div class="product-card" style="position: relative; cursor: pointer;">
       <div onclick="irADetalleProducto('${prod.id}')">
-        <img src="${imagen}" alt="${prod.nombre}" onerror="this.onerror=null; this.src='logo.PNG';" style="width: 100%; height: 180px; object-fit: cover; border-radius: 4px;">
-        <h3 style="margin: 8px 0 4px; font-size: 1rem;">${prod.nombre}</h3>
-        <div style="font-size: 0.8rem; color: #666; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${prod.descripcion || ''}</div>
+        <img src="${imagen}" alt="${sanitizarTexto(prod.nombre)}" onerror="this.onerror=null; this.src='logo.PNG';" style="width: 100%; height: 180px; object-fit: contain; background: #fff; padding: 6px; border-radius: 4px;">
+        <h3 style="margin: 8px 0 4px; font-size: 1rem;">${sanitizarTexto(prod.nombre)}</h3>
+        <div style="font-size: 0.8rem; color: #666; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${sanitizarTexto(prod.descripcion || "")}</div>
       </div>
-      <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+      <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
         <p class="price" style="margin: 0; font-weight: bold; color: #e84393;">$${parseFloat(prod.precio).toFixed(2)}</p>
-        <button onclick="event.stopPropagation(); abrirModalCantidad(${prodJson})" style="background: #ff85a1; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Agregar</button>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          ${botonVideoHtml}
+          <button type="button" onclick="event.stopPropagation(); abrirModalCantidad(${prodJson})" style="background: #ff85a1; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Agregar</button>
+        </div>
       </div>
     </div>
   `;
@@ -808,3 +887,203 @@ function alternarTextoModal() {
     btn.innerText = "Ver más";
   }
 }
+
+const MENU_CATALOGO_MODAL = [
+  {
+    titulo: "Sobre ruedas",
+    categoriaBd: "paseo y transporte",
+    imagen: "img/cat-ruedas.jpg",
+    subcategorias: ["Carros Eléctricos", "Motos Eléctricas", "Correpasillos", "Coches", "Triciclos"]
+  },
+  {
+    titulo: "Baño",
+    categoriaBd: "higiene y cuidado del bebe",
+    imagen: "img/cat-bano.jpg",
+    subcategorias: ["Bañeras", "Bacenillas", "Urinarios", "Accesorios de baño"]
+  },
+  {
+    titulo: "Entretenimiento",
+    categoriaBd: "juguetes y estimulacion",
+    imagen: "img/cat-entretenimiento.jpg",
+    subcategorias: ["Columpios 3en1", "Corral de Juegos", "Andadores", "Gym", "Caminadores", "Flotadores", "Juguetes", "Mordedores"]
+  },
+  {
+    titulo: "Descanso",
+    categoriaBd: "dormitorio y descanso",
+    imagen: "img/cat-descanso.jpg",
+    subcategorias: ["Corral - Colecho", "Mecedoras", "Accesorios de cuna"]
+  },
+  {
+    titulo: "Alimentación",
+    categoriaBd: "alimentacion y lactancia",
+    imagen: "img/cat-alimentacion.jpg",
+    subcategorias: ["Sillas de comer", "Platos y vasos", "Biberones"]
+  },
+  {
+    titulo: "Lactancia",
+    categoriaBd: "alimentacion y lactancia",
+    imagen: "img/cat-lactancia.jpg",
+    subcategorias: ["Extractores de leche", "Esterilizadores", "Accesorios de lactancia"]
+  }
+];
+
+function renderizarModalCatalogo() {
+  const grid = document.getElementById("catalogo-grid");
+  if (!grid) return;
+
+  grid.innerHTML = MENU_CATALOGO_MODAL.map((grupo) => `
+    <article class="catalogo-card">
+      <img src="${grupo.imagen}" alt="${grupo.titulo}" class="catalogo-foto" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='logo.PNG';">
+      <div class="catalogo-caja">
+        <h3>${grupo.titulo}</h3>
+        <ul class="catalogo-sublista">
+          ${grupo.subcategorias.map((sub) => `
+            <li>
+              <button type="button" onclick="seleccionarSubcategoriaCatalogo('${grupo.categoriaBd}', '${sub.replace(/'/g, "\\'")}')">
+                • ${sub}
+              </button>
+            </li>
+          `).join("")}
+        </ul>
+      </div>
+    </article>
+  `).join("");
+}
+
+function abrirModalCatalogo(event) {
+  if (event) event.preventDefault();
+  renderizarModalCatalogo();
+  const modal = document.getElementById("modal-catalogo");
+  if (modal) modal.classList.remove("hidden");
+}
+
+function cerrarModalCatalogo() {
+  const modal = document.getElementById("modal-catalogo");
+  if (modal) modal.classList.add("hidden");
+}
+
+function cerrarModalCatalogoSiFuera(event) {
+  if (event.target && event.target.id === "modal-catalogo") {
+    cerrarModalCatalogo();
+  }
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") cerrarModalCatalogo();
+});
+
+function seleccionarSubcategoriaCatalogo(categoria, subcategoria) {
+  cerrarModalCatalogo();
+
+  const btnSubcat = Array.from(document.querySelectorAll(".subcat-menu button")).find(
+    (b) => normalizarFiltro(b.textContent) === normalizarFiltro(subcategoria)
+  );
+
+  // Si ya cargaron los productos en esta página, filtra en vivo sin recargar
+  if (Array.isArray(todosLosProductos) && todosLosProductos.length > 0 && typeof filterBySubcategory === "function") {
+    filterBySubcategory(categoria, subcategoria, btnSubcat || null);
+
+   const destinoScroll =
+      document.getElementById("lo-nuevo-grid")?.closest("section, .section, article, div[id*='nuevo']") ||
+      document.getElementById("lo-nuevo-grid")?.parentElement ||
+      document.getElementById("productos");
+
+  if (destinoScroll) {
+      const header = document.querySelector("header");
+      const altoHeader = header ? header.getBoundingClientRect().height : 110;
+      const margenExtra = 24;
+      const y = destinoScroll.getBoundingClientRect().top + window.scrollY - altoHeader - margenExtra;
+
+      window.scrollTo({
+        top: Math.max(0, y),
+        behavior: "smooth"
+      });
+    }
+    return;
+  }
+
+  // Si no hay productos cargados aún (por ejemplo, si vienes de otra página), guarda estado y redirige
+  sessionStorage.setItem(
+    "estadoCatalogoBebe",
+    JSON.stringify({
+      categoria,
+      subcategoria,
+      mostrados: typeof productosMostradosCount !== "undefined" ? productosMostradosCount : 6,
+      scrollY: 0
+    })
+  );
+  window.location.href = "index.html";
+}
+
+window.abrirModalCatalogo = abrirModalCatalogo;
+window.cerrarModalCatalogo = cerrarModalCatalogo;
+window.cerrarModalCatalogoSiFuera = cerrarModalCatalogoSiFuera;
+window.seleccionarSubcategoriaCatalogo = seleccionarSubcategoriaCatalogo;
+
+function obtenerEmbedYouTube(url) {
+  if (!url) return null;
+  const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+  const match = url.match(regex);
+  if (match && match[1]) {
+    return `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1`;
+  }
+  return null;
+}
+
+function abrirModalVideoProducto(urlCodificada, tituloProducto) {
+  const url = decodeURIComponent(urlCodificada || "");
+  if (!url) return;
+
+  let modal = document.getElementById("modal-video-producto");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "modal-video-producto";
+    modal.style.cssText =
+      "position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 4000; padding: 16px;";
+    modal.innerHTML = `
+      <div style="background: #fff; border-radius: 10px; max-width: 720px; width: 100%; padding: 18px; position: relative; box-shadow: 0 12px 32px rgba(0,0,0,0.25);">
+        <button type="button" id="cerrar-modal-video-btn" aria-label="Cerrar video" style="position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 26px; cursor: pointer; color: #333; line-height: 1;">&times;</button>
+        <h3 id="titulo-modal-video" style="margin: 0 32px 12px 0; font-size: 1.05rem; color: #2f2f2f;"></h3>
+        <div id="contenedor-reproductor-video" style="width: 100%; aspect-ratio: 16 / 9; background: #111; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) cerrarModalVideoProducto();
+    });
+    document.getElementById("cerrar-modal-video-btn").addEventListener("click", cerrarModalVideoProducto);
+    }
+
+  const tituloEl = document.getElementById("titulo-modal-video");
+  const contEl = document.getElementById("contenedor-reproductor-video");
+  if (tituloEl) tituloEl.textContent = tituloProducto || "Video del producto";
+
+const info = convertirAEmbedVideo(url);
+  if (contEl) {
+    if (info.tipo === "iframe") {
+      contEl.innerHTML = `<iframe src="${info.src}" style="width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    } else if (info.tipo === "video") {
+      contEl.innerHTML = `<video src="${info.src}" controls autoplay playsinline style="width: 100%; height: 100%; object-fit: contain;"></video>`;
+    } else {
+      contEl.innerHTML = `
+        <div style="color: #fff; text-align: center; padding: 20px;">
+          <p style="margin-bottom: 12px;">Este enlace se abre mejor en una pestaña nueva.</p>
+          <a href="${info.src}" target="_blank" rel="noopener noreferrer" style="background: #ff85a1; color: #fff; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600;">Abrir video</a>
+        </div>
+      `;
+    }
+  }
+
+  modal.style.display = "flex";
+}
+
+function cerrarModalVideoProducto() {
+  const modal = document.getElementById("modal-video-producto");
+  const contEl = document.getElementById("contenedor-reproductor-video");
+  if (contEl) contEl.innerHTML = "";
+  if (modal) modal.style.display = "none";
+}
+
+window.abrirModalVideoProducto = abrirModalVideoProducto;
+window.cerrarModalVideoProducto = cerrarModalVideoProducto;

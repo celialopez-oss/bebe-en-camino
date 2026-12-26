@@ -20,8 +20,12 @@
   
   <style>
     /* Estilos responsivos para que se vea impecable en celulares */
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
+    }
+
+    .hidden {
+      display: none !important;
     }
     
     @media (max-width: 768px) {
@@ -106,6 +110,12 @@
         <button id="det-btn-agregar" style="width: auto; background: #e84393; color: white; border: none; padding: 10px 22px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
           <i class="fa-solid fa-shopping-cart" style="font-size: 0.85rem;"></i> Agregar al Carrito
         </button>
+        <div id="det-video-wrap" class="hidden" style="margin-top: 18px; border-top: 1px solid #eee; padding-top: 16px;">
+          <h3 style="font-size: 1rem; color: #444; margin-bottom: 10px;">
+            <i class="fa-solid fa-play-circle" style="color: #e84393;"></i> Video del producto
+          </h3>
+          <div id="det-video-contenedor" style="width: 100%; aspect-ratio: 16 / 9; background: #111; border-radius: 8px; overflow: hidden;"></div>
+        </div>
       </div>
 
     </div>

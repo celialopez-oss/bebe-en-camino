@@ -25,7 +25,17 @@
   <!-- 2. Menú de Navegación al Centro -->
 <nav>
   <ul style="display: flex; list-style: none; gap: 1.5rem; margin: 0; padding: 0;">
-    <li><a href="#productos" style="text-decoration: none; color: #555; font-weight: 500;">Producto</a></li>
+    <li>
+  <button
+    type="button"
+    id="btn-menu-catalogo"
+    class="nav-link-btn"
+    onclick="abrirModalCatalogo(event)"
+    style="color: #555; font-weight: 500;"
+  >
+    Catálogo
+  </button>
+</li>
     <li><a href="#quienes-somos" style="text-decoration: none; color: #555; font-weight: 500;">Quiénes Somos</a></li>
     <li><a href="#blog" style="text-decoration: none; color: #555; font-weight: 500;">Blog</a></li>
     <li><a href="#contacto" style="text-decoration: none; color: #555; font-weight: 500;">Contacto</a></li>
@@ -91,7 +101,7 @@
     <div class="subcat-menu">
       <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Carros Eléctricos', this)">Carros Eléctricos</button>
       <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Motos Eléctricas', this)">Motos Eléctricas</button>
-      <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Correpasillos', this)">Correpasillos</button>
+      <button type="button" onclick="filterBySubcategoryS('paseo y transporte', 'Correpasillos', this)">Correpasillos</button>
       <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Coches', this)">Coches</button>
       <button type="button" onclick="filterBySubcategory('paseo y transporte', 'Triciclos', this)">Triciclos</button>
     </div>
@@ -350,5 +360,23 @@ Gracias a la confianza de cientos de hogares, aquella iniciativa familiar creci�
 
   <!-- Enlace al script JavaScript -->
   <script src="app.js"></script>
+
+<!-- Modal / Ventana emergente de Catálogo -->
+<div id="modal-catalogo" class="catalogo-overlay hidden" onclick="cerrarModalCatalogoSiFuera(event)">
+  <div class="catalogo-modal" role="dialog" aria-modal="true" aria-labelledby="catalogo-modal-titulo">
+    <button type="button" class="catalogo-close" onclick="cerrarModalCatalogo()" aria-label="Cerrar catálogo">×</button>
+
+    <div class="catalogo-header">
+      <img src="logo.png" alt="Bebé en Camino" class="catalogo-logo">
+      <div>
+        <h2 id="catalogo-modal-titulo">Catálogo</h2>
+        <p>Selecciona la categoría que deseas ver.</p>
+      </div>
+    </div>
+
+    <div id="catalogo-grid" class="catalogo-grid"></div>
+  </div>
+</div>
+
 </body>
 </html>
