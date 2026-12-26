@@ -892,38 +892,44 @@ const MENU_CATALOGO_MODAL = [
   {
     titulo: "Sobre ruedas",
     categoriaBd: "paseo y transporte",
-    imagen: "img/cat-ruedas.jpg",
+    imagen: "img/diversion.jpeg",
     subcategorias: ["Carros Eléctricos", "Motos Eléctricas", "Correpasillos", "Coches", "Triciclos"]
   },
   {
     titulo: "Baño",
     categoriaBd: "higiene y cuidado del bebe",
-    imagen: "img/cat-bano.jpg",
+    imagen: "img/baño.jpeg",
     subcategorias: ["Bañeras", "Bacenillas", "Urinarios", "Accesorios de baño"]
   },
   {
     titulo: "Entretenimiento",
     categoriaBd: "juguetes y estimulacion",
-    imagen: "img/cat-entretenimiento.jpg",
+    imagen: "img/entretenimiento.jpeg",
     subcategorias: ["Columpios 3en1", "Corral de Juegos", "Andadores", "Gym", "Caminadores", "Flotadores", "Juguetes", "Mordedores"]
   },
   {
     titulo: "Descanso",
     categoriaBd: "dormitorio y descanso",
-    imagen: "img/cat-descanso.jpg",
+    imagen: "img/descanso.jpeg",
     subcategorias: ["Corral - Colecho", "Mecedoras", "Accesorios de cuna"]
   },
   {
     titulo: "Alimentación",
     categoriaBd: "alimentacion y lactancia",
-    imagen: "img/cat-alimentacion.jpg",
+    imagen: "img/alimento.jpeg",
     subcategorias: ["Sillas de comer", "Platos y vasos", "Biberones"]
   },
   {
     titulo: "Lactancia",
     categoriaBd: "alimentacion y lactancia",
-    imagen: "img/cat-lactancia.jpg",
+    imagen: "img/lactancia.jpeg",
     subcategorias: ["Extractores de leche", "Esterilizadores", "Accesorios de lactancia"]
+  },
+  {
+    titulo: "Moda",
+    categoriaBd: "ropa y moda",
+    imagen: "img/moda.jpeg",
+    subcategorias: ["Moda", "Trajes de personajes"]
   }
 ];
 

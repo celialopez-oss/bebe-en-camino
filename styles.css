@@ -967,3 +967,51 @@ header nav .nav-catalogo:hover,
   color: #462b75;
   transform: translateY(-1px);
 }
+
+/* Contenedor de las 7 categorías en el modal */
+.catalogo-modal-grid,
+.catalogo-categorias-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* Cada tarjeta/fila de categoría */
+.catalogo-categoria-card,
+.catalogo-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #dff3f8;
+  height: 100%;
+}
+
+/* Foto cuadrada con esquinas suaves (reemplaza el círculo) */
+.catalogo-categoria-img,
+.catalogo-item img {
+  width: 96px;
+  height: 96px;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+/* Si son 7 tarjetas en 2 columnas, la última ocupa todo el ancho */
+@media (min-width: 769px) {
+  .catalogo-modal-grid > :last-child:nth-child(odd),
+  .catalogo-categorias-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .catalogo-modal-grid,
+  .catalogo-categorias-grid {
+    grid-template-columns: 1fr;
+  }
+}
