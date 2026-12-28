@@ -699,7 +699,7 @@ async function checkout() {
 
   mensaje += `\n---------------------------\n`;
   mensaje += `*Total a pagar: $${total.toFixed(2)}*\n\n`;
-  mensaje += "Me interesa hacer este pedido. ¿Me confirma disponiblidad. ¡Gracias!";
+  mensaje += "Me interesa hacer este pedido. ¿Me confirma disponiblidad?. ¡Gracias!";
 
   const url = `https://wa.me/${TELEFONO_TIENDA}?text=${encodeURIComponent(mensaje)}`;
 
