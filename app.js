@@ -926,6 +926,12 @@ const MENU_CATALOGO_MODAL = [
     subcategorias: ["Extractores de leche", "Esterilizadores", "Accesorios de lactancia"]
   },
   {
+    titulo: "Seguridad para el bebé",
+    categoriaBd: "seguridad", // ajusta al valor exacto que uses en tu BD/catálogo
+    imagen: "img/seguridad.jpeg",
+    subcategorias: ["Barandas", "Canguros", "Puerta de seguridad", "Seguridad del bebé"]
+  },
+  {
     titulo: "Moda",
     categoriaBd: "ropa y moda",
     imagen: "img/moda.jpeg",
@@ -937,8 +943,19 @@ function renderizarModalCatalogo() {
   const grid = document.getElementById("catalogo-grid");
   if (!grid) return;
 
-  const izquierda = [0, 2, 4]; // Sobre ruedas, Entretenimiento, Alimentación
-  const derecha = [1, 3, 5, 6]; // Baño, Descanso, Lactancia, Moda
+  const izquierda = [
+  MENU_CATALOGO_MODAL[0], // Sobre ruedas
+  MENU_CATALOGO_MODAL[2], // Entretenimiento
+  MENU_CATALOGO_MODAL[4], // Alimentación
+  MENU_CATALOGO_MODAL[7]  // Moda
+].filter(Boolean);
+
+const derecha = [
+  MENU_CATALOGO_MODAL[1], // Baño
+  MENU_CATALOGO_MODAL[3], // Descanso
+  MENU_CATALOGO_MODAL[5], // Lactancia
+  MENU_CATALOGO_MODAL[6]  // Seguridad para el bebé
+].filter(Boolean);
 
   const renderTarjeta = (grupo) => `
     <article class="catalogo-card">
@@ -968,8 +985,8 @@ function renderizarModalCatalogo() {
     </article>
   `;
 
-  const renderColumna = (indices) =>
-    indices.map((i) => MENU_CATALOGO_MODAL[i]).filter(Boolean).map(renderTarjeta).join("");
+ const renderColumna = (items) =>
+    (items || []).filter(Boolean).map(renderTarjeta).join("");
 
   grid.innerHTML = `
     <div class="catalogo-dos-columnas">
@@ -978,16 +995,6 @@ function renderizarModalCatalogo() {
     </div>
   `;
 }
-
-  const renderColumna = (indices) =>
-    indices.map((i) => MENU_CATALOGO_MODAL[i]).filter(Boolean).map(renderTarjeta).join("");
-
-  grid.innerHTML = `
-    <div class="catalogo-dos-columnas">
-      <div class="catalogo-col">${renderColumna(izquierda)}</div>
-      <div class="catalogo-col">${renderColumna(derecha)}</div>
-    </div>
-  `;
 
 function abrirModalCatalogo(event) {
   if (event) event.preventDefault();
