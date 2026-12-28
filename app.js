@@ -926,11 +926,11 @@ const MENU_CATALOGO_MODAL = [
     subcategorias: ["Extractores de leche", "Esterilizadores", "Accesorios de lactancia"]
   },
   {
-    titulo: "Seguridad para el bebé",
-    categoriaBd: "seguridad", // ajusta al valor exacto que uses en tu BD/catálogo
-    imagen: "img/seguridad.jpeg",
-    subcategorias: ["Barandas", "Canguros", "Puerta de seguridad", "Seguridad del bebé"]
-  },
+  titulo: "Seguridad para el bebé",
+  categoriaBd: "Seguridad para el bebé",
+  imagen: "img/seguridad.jpeg",
+  subcategorias: ["Barandas", "Canguros", "Puerta de seguridad", "Seguridad del bebé"]
+},
   {
     titulo: "Moda",
     categoriaBd: "ropa y moda",
