@@ -1068,38 +1068,85 @@ window.seleccionarSubcategoriaCatalogo = seleccionarSubcategoriaCatalogo;
 
 function obtenerEmbedYouTube(url) {
   if (!url) return null;
+  const limpio = url.trim();
+
+  // --- TIKTOK ---
+  const matchTikTok = limpio.match(/tiktok\.com\/.*\/video\/(\d+)/i);
+  if (matchTikTok && matchTikTok[1]) {
+    return `https://www.tiktok.com/embed/v2/${matchTikTok[1]}`;
+  }
+
+  // --- YOUTUBE ---
   const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-  const match = url.match(regex);
+  const match = limpio.match(regex);
   if (match && match[1]) {
     return `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1`;
   }
+
   return null;
 }
 
 function abrirModalVideoProducto(urlCodificada, tituloProducto) {
-  const url = decodeURIComponent(urlCodificada || "");
+  const url = decodeURIComponent(urlCodificada || "").trim();
   if (!url) return;
+
+  const embedUrl = obtenerEmbedYouTube(url);
+  const esTikTok = /tiktok\.com/i.test(url);
 
   let modal = document.getElementById("modal-video-producto");
   if (!modal) {
     modal = document.createElement("div");
     modal.id = "modal-video-producto";
     modal.style.cssText =
-      "position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 4000; padding: 16px;";
+      "position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 16px;";
     modal.innerHTML = `
-      <div style="background: #fff; border-radius: 10px; max-width: 720px; width: 100%; padding: 18px; position: relative; box-shadow: 0 12px 32px rgba(0,0,0,0.25);">
-        <button type="button" id="cerrar-modal-video-btn" aria-label="Cerrar video" style="position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 26px; cursor: pointer; color: #333; line-height: 1;">&times;</button>
-        <h3 id="titulo-modal-video" style="margin: 0 32px 12px 0; font-size: 1.05rem; color: #2f2f2f;"></h3>
-        <div id="contenedor-reproductor-video" style="width: 100%; aspect-ratio: 16 / 9; background: #111; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;"></div>
+      <div style="background:#fff; border-radius:10px; max-width:720px; width:100%; padding:18px; position:relative;">
+        <button type="button" id="cerrar-modal-video-btn" aria-label="Cerrar video" style="position:absolute; top:10px; right:12px;">✕</button>
+        <h3 id="titulo-modal-video" style="margin:0 32px 12px 0; font-size:1.05rem; color:#2f2f2f;"></h3>
+        <div id="contenedor-reproductor-video" style="width:100%; aspect-ratio:16 / 9; background:#111; border-radius:8px; overflow:hidden; margin:0 auto;"></div>
+        <div id="enlace-respaldo-video" style="margin-top:10px; text-align:center; font-size:0.9rem;"></div>
       </div>
     `;
     document.body.appendChild(modal);
 
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) cerrarModalVideoProducto();
+    modal.querySelector("#cerrar-modal-video-btn").addEventListener("click", () => {
+      modal.style.display = "none";
+      modal.querySelector("#contenedor-reproductor-video").innerHTML = "";
     });
-    document.getElementById("cerrar-modal-video-btn").addEventListener("click", cerrarModalVideoProducto);
-    }
+  }
+
+  modal.querySelector("#titulo-modal-video").textContent = tituloProducto || "Video del producto";
+
+  const contenedor = modal.querySelector("#contenedor-reproductor-video");
+  const respaldo = modal.querySelector("#enlace-respaldo-video");
+
+  if (esTikTok) {
+    contenedor.style.maxWidth = "360px";
+    contenedor.style.aspectRatio = "9 / 16";
+  } else {
+    contenedor.style.maxWidth = "100%";
+    contenedor.style.aspectRatio = "16 / 9";
+  }
+
+  if (embedUrl) {
+    contenedor.innerHTML = `
+      <iframe
+        src="${embedUrl}"
+        style="width:100%; height:100%; border:0;"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin">
+      </iframe>
+    `;
+    respaldo.innerHTML = `<a href="${url}" target="_blank" rel="noopener noreferrer">Abrir en TikTok si no carga</a>`;
+  } else {
+    contenedor.innerHTML = `<p style="color:#fff; padding:16px; text-align:center;">Usa el enlace completo de TikTok (con <code>/video/ID</code>) para reproducirlo aquí.</p>`;
+    respaldo.innerHTML = `<a href="${url}" target="_blank" rel="noopener noreferrer">Ver video en otra pestaña</a>`;
+  }
+
+  modal.style.display = "flex";
+}
 
   const tituloEl = document.getElementById("titulo-modal-video");
   const contEl = document.getElementById("contenedor-reproductor-video");
@@ -1122,7 +1169,7 @@ const info = convertirAEmbedVideo(url);
   }
 
   modal.style.display = "flex";
-}
+
 
 function cerrarModalVideoProducto() {
   const modal = document.getElementById("modal-video-producto");
