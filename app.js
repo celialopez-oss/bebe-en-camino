@@ -682,7 +682,7 @@ async function checkout() {
     console.error("Error inesperado:", err);
   }
 
-  let mensaje = "¡Hola *Bebé en camino*! 👶🛒\n";
+  let mensaje = "¡Hola *Bebé en camino*! \n";
   mensaje += "Tengo un nuevo pedido:\n\n";
   mensaje += `👤 *Cliente:* ${nombre}\n`;
   mensaje += `📞 *Contacto:* ${telefono}\n`;
@@ -699,7 +699,7 @@ async function checkout() {
 
   mensaje += `\n---------------------------\n`;
   mensaje += `*Total a pagar: $${total.toFixed(2)}*\n\n`;
-  mensaje += "Quedo a la espera de sus datos de cuenta para el pago. ¡Gracias!";
+  mensaje += "Me interesa hacer este pedido. ¿Me confirma disponiblidad. ¡Gracias!";
 
   const url = `https://wa.me/${TELEFONO_TIENDA}?text=${encodeURIComponent(mensaje)}`;
 
