@@ -937,15 +937,28 @@ function renderizarModalCatalogo() {
   const grid = document.getElementById("catalogo-grid");
   if (!grid) return;
 
-  grid.innerHTML = MENU_CATALOGO_MODAL.map((grupo) => `
+  const izquierda = [0, 2, 4]; // Sobre ruedas, Entretenimiento, Alimentación
+  const derecha = [1, 3, 5, 6]; // Baño, Descanso, Lactancia, Moda
+
+  const renderTarjeta = (grupo) => `
     <article class="catalogo-card">
-      <img src="${grupo.imagen}" alt="${grupo.titulo}" class="catalogo-foto" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='logo.PNG';">
+      <img
+        src="${grupo.imagen}"
+        alt="${grupo.titulo}"
+        class="catalogo-foto"
+        loading="lazy"
+        decoding="async"
+        onerror="this.onerror=null; this.src='logo.png';"
+      >
       <div class="catalogo-caja">
         <h3>${grupo.titulo}</h3>
         <ul class="catalogo-sublista">
           ${grupo.subcategorias.map((sub) => `
             <li>
-              <button type="button" onclick="seleccionarSubcategoriaCatalogo('${grupo.categoriaBd}', '${sub.replace(/'/g, "\\'")}')">
+              <button
+                type="button"
+                onclick="seleccionarSubcategoriaCatalogo('${grupo.categoriaBd}', '${sub.replace(/'/g, "\\'")}')"
+              >
                 • ${sub}
               </button>
             </li>
@@ -953,8 +966,28 @@ function renderizarModalCatalogo() {
         </ul>
       </div>
     </article>
-  `).join("");
+  `;
+
+  const renderColumna = (indices) =>
+    indices.map((i) => MENU_CATALOGO_MODAL[i]).filter(Boolean).map(renderTarjeta).join("");
+
+  grid.innerHTML = `
+    <div class="catalogo-dos-columnas">
+      <div class="catalogo-col">${renderColumna(izquierda)}</div>
+      <div class="catalogo-col">${renderColumna(derecha)}</div>
+    </div>
+  `;
 }
+
+  const renderColumna = (indices) =>
+    indices.map((i) => MENU_CATALOGO_MODAL[i]).filter(Boolean).map(renderTarjeta).join("");
+
+  grid.innerHTML = `
+    <div class="catalogo-dos-columnas">
+      <div class="catalogo-col">${renderColumna(izquierda)}</div>
+      <div class="catalogo-col">${renderColumna(derecha)}</div>
+    </div>
+  `;
 
 function abrirModalCatalogo(event) {
   if (event) event.preventDefault();

@@ -968,16 +968,19 @@ header nav .nav-catalogo:hover,
   transform: translateY(-1px);
 }
 
-/* Contenedor de las 7 categorías en el modal */
-.catalogo-modal-grid,
-.catalogo-categorias-grid {
+.catalogo-dos-columnas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
+  gap: 14px;
+  align-items: start;
 }
 
-/* Cada tarjeta/fila de categoría */
+.catalogo-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .catalogo-categoria-card,
 .catalogo-item {
   display: flex;
@@ -986,10 +989,8 @@ header nav .nav-catalogo:hover,
   padding: 12px;
   border-radius: 16px;
   background: #dff3f8;
-  height: 100%;
 }
 
-/* Foto cuadrada con esquinas suaves (reemplaza el círculo) */
 .catalogo-categoria-img,
 .catalogo-item img {
   width: 96px;
@@ -1001,17 +1002,252 @@ header nav .nav-catalogo:hover,
   flex-shrink: 0;
 }
 
-/* Si son 7 tarjetas en 2 columnas, la última ocupa todo el ancho */
-@media (min-width: 769px) {
-  .catalogo-modal-grid > :last-child:nth-child(odd),
-  .catalogo-categorias-grid > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+@media (max-width: 768px) {
+  .catalogo-dos-columnas {
+    grid-template-columns: 1fr;
   }
 }
 
+/* Contenedor general de las 2 columnas dentro del modal */
+#catalogo-grid .catalogo-dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+#catalogo-grid .catalogo-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Tarjeta de cada categoría */
+#catalogo-grid .catalogo-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Foto cuadrada con esquinas suaves y sin desbordarse */
+#catalogo-grid .catalogo-foto {
+  width: 88px;
+  height: 88px;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #ffffff;
+  flex-shrink: 0;
+  position: static;
+  margin: 0;
+}
+
+/* Caja celeste de texto */
+#catalogo-grid .catalogo-caja {
+  flex: 1;
+  min-width: 0;
+}
+
 @media (max-width: 768px) {
-  .catalogo-modal-grid,
-  .catalogo-categorias-grid {
+  #catalogo-grid .catalogo-dos-columnas {
     grid-template-columns: 1fr;
   }
+}
+
+/* 1. Ventana del modal centrada y sin desborde horizontal */
+#modal-catalogo > div,
+#modal-catalogo .modal-content {
+  max-width: 980px !important;
+  width: min(94vw, 980px) !important;
+  margin: 24px auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* 2. Caja celeste: que crezca y no recorte títulos */
+#catalogo-grid .catalogo-caja {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+#catalogo-grid .catalogo-caja h3 {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 0.95rem !important;
+}
+
+/* Centrar las dos columnas dentro del modal y quitar el vacío derecho */
+#modal-catalogo .modal-content,
+#modal-catalogo .catalogo-modal,
+#modal-catalogo .modal-dialog,
+#modal-catalogo > div {
+  max-width: min(94vw, 1140px) !important;
+  width: 100% !important;
+  margin: 24px auto !important;
+  box-sizing: border-box !important;
+}
+
+#catalogo-grid {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+#catalogo-grid .catalogo-dos-columnas {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(300px, 1fr)) !important;
+  gap: 28px 36px !important;
+  width: 100% !important;
+  max-width: 1020px !important;
+  margin: 0 auto !important;
+  align-items: start !important;
+}
+
+#catalogo-grid .catalogo-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#catalogo-grid .catalogo-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#catalogo-grid .catalogo-caja {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+@media (max-width: 860px) {
+  #catalogo-grid .catalogo-dos-columnas {
+    grid-template-columns: 1fr !important;
+    max-width: 540px !important;
+  }
+}
+
+/* Compactar el ancho de las cajas celestes manteniendo el centrado de 2 columnas */
+#catalogo-grid .catalogo-dos-columnas {
+  max-width: 820px !important;
+  column-gap: 28px !important;
+  row-gap: 16px !important;
+  justify-content: center !important;
+}
+
+#catalogo-grid .catalogo-card {
+  gap: 14px !important;
+  justify-content: flex-start !important;
+}
+
+#catalogo-grid .catalogo-foto {
+  width: 96px !important;
+  height: 96px !important;
+  min-width: 96px !important;
+}
+
+#catalogo-grid .catalogo-caja {
+  flex: 0 1 260px !important;
+  width: auto !important;
+  max-width: 260px !important;
+  padding: 14px 18px !important;
+  border-radius: 16px !important;
+}
+
+/* Alinear Catálogo con Quiénes Somos, Blog y Contacto */
+header nav,
+.nav-menu,
+.navbar-nav {
+  display: flex !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+
+header nav a,
+header nav button,
+.nav-menu a,
+.nav-menu button,
+button[onclick*="abrirModalCatalogo"],
+a[onclick*="abrirModalCatalogo"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  vertical-align: middle !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+/* Mantener el estilo píldora de Catálogo pero sin empujarlo hacia abajo */
+button[onclick*="abrirModalCatalogo"],
+a[onclick*="abrirModalCatalogo"] {
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  height: auto !important;
+}
+
+/* Forzar alineación vertical exacta en la barra de navegación */
+header :is(nav, ul, div) > :is(a, button, li) {
+  align-self: center !important;
+  vertical-align: middle !important;
+}
+
+header :is(a, button)[onclick*="abrirModalCatalogo"],
+header :is(a, button)[href*="catalogo"],
+header .btn-catalogo {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  line-height: 1 !important;
+  padding: 7px 18px !important;
+  border-radius: 999px !important;
+  position: relative !important;
+  top: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.pasos-compra .paso-icono {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff9fb;
+  border: 1px solid #f3c6d4;
+  color: #d96b8e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pasos-compra .paso-icono svg {
+  width: 19px;
+  height: 19px;
+}
+
+.pasos-compra .paso-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #f48fb1;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
 }
