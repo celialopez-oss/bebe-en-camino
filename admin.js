@@ -172,6 +172,12 @@ async function openEditModal(producto) {
 
   document.getElementById("edit-p-destino").value = p.destino || p.destino_especial || "catalogo";
   document.getElementById("edit-p-imagen-actual").value = p.imagen_url || p.imagen || "";
+  const galeriaExistente = Array.isArray(p.imagenes_colores) && p.imagenes_colores.length
+      ? p.imagenes_colores
+      : (p.imagen_url ? [{ url: p.imagen_url, color: "Estándar", orden: 1 }] : []);
+
+  document.getElementById("edit-p-imagenes-colores-actual").value = JSON.stringify(galeriaExistente);
+  renderSlotsGaleriaAdmin("edit-p-galeria-slots", galeriaExistente);
   
   // Mostrar el modal
   const modal = document.getElementById("edit-modal");
@@ -182,8 +188,11 @@ async function openEditModal(producto) {
 }
 
 function closeEditModal() {
-  document.getElementById("edit-modal").classList.add("hidden");
-  document.getElementById("edit-p-imagen-file").value = "";
+  const modal = document.getElementById("edit-modal");
+  modal.classList.add("hidden");
+  modal.style.display = "none";
+  document.getElementById("edit-p-galeria-slots").innerHTML = "";
+  document.getElementById("edit-p-imagenes-colores-actual").value = "";
 }
 
 document.getElementById("edit-product-form").addEventListener("submit", async (e) => {
@@ -192,29 +201,25 @@ document.getElementById("edit-product-form").addEventListener("submit", async (e
   updateBtn.disabled = true;
   updateBtn.textContent = "Guardando cambios...";
 
-  const id = document.getElementById("edit-p-id").value;
-  const imagenActual = document.getElementById("edit-p-imagen-actual").value;
-  const fileInput = document.getElementById("edit-p-imagen-file");
+const id = document.getElementById("edit-p-id").value;
+  const imagenActual = document.getElementById("edit-p-imagen-actual").value;
   const videoUrl = document.getElementById("edit-p-video-url")?.value.trim() || null;
 
-  try {
-    let imagenUrl = imagenActual;
+  try {
+    const imagenesColores = await construirImagenesColoresDesdeContenedor("edit-p-galeria-slots");
+    const imagenUrl = imagenesColores[0]?.url || imagenActual || "";
 
-    if (fileInput.files.length > 0) {
-      const nuevaUrl = await uploadImageToStorage(fileInput);
-      if (nuevaUrl) imagenUrl = nuevaUrl;
-    }
-
-  const productoActualizado = {
-        nombre: document.getElementById("edit-p-nombre").value,
-        descripcion: document.getElementById("edit-p-descripcion").value,
-        precio: parseFloat(document.getElementById("edit-p-precio").value),
-        categoria: document.getElementById("edit-p-categoria").value,
-        subcategoria: document.getElementById("edit-p-subcategoria")?.value || null,
-        destino: document.getElementById("edit-p-destino").value,
-        imagen_url: imagenUrl,
-        video_url: videoUrl
-      };
+    const productoActualizado = {
+      nombre: document.getElementById("edit-p-nombre").value,
+      descripcion: document.getElementById("edit-p-descripcion").value,
+      precio: parseFloat(document.getElementById("edit-p-precio").value),
+      categoria: document.getElementById("edit-p-categoria").value,
+      subcategoria: document.getElementById("edit-p-subcategoria")?.value || null,
+      destino: document.getElementById("edit-p-destino").value,
+      imagen_url: imagenUrl,
+      imagenes_colores: imagenesColores,
+      video_url: videoUrl
+    };
 
       console.log("Enviando a Supabase:", {
         id,
@@ -229,18 +234,18 @@ document.getElementById("edit-product-form").addEventListener("submit", async (e
 
       console.log("Respuesta de Supabase:", { data, error });
 
-    if (error) {
-      alert("Error al actualizar: " + error.message);
-    } else {
-      closeEditModal();
-      loadAdminProducts();
-    }
-  } catch (err) {
-    alert("Error: " + err.message);
-  } finally {
-    updateBtn.disabled = false;
-    updateBtn.textContent = "Actualizar";
-  }
+   if (error) {
+      alert("Error al actualizar: " + error.message);
+    } else {
+      closeEditModal();
+      await loadAdminProducts();
+    }
+  } catch (err) {
+    console.error("Error al actualizar:", err);
+  } finally {
+    updateBtn.disabled = false;
+    updateBtn.textContent = "Actualizar";
+  }
 });
 
 async function deleteProduct(id) {
@@ -649,7 +654,8 @@ async function exportarMensajesCSV() {
 // ------------------- CREAR NUEVO PRODUCTO -------------------
 document.addEventListener("DOMContentLoaded", () => {
   const productForm = document.getElementById("product-form"); // Asegúrate de que este sea el id de tu formulario de nuevo producto
-  
+  renderSlotsGaleriaAdmin("p-galeria-slots", []);
+
   if (productForm) {
     productForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -660,27 +666,31 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
-        const fileInput = document.getElementById("p-imagen-file"); // ID del input file para la imagen del producto nuevo
-        let imagenUrlFinal = "";
-        const videoUrl = document.getElementById("p-video-url")?.value.trim() || null;
-
-        if (fileInput && fileInput.files && fileInput.files[0]) {
-          // Usamos tu misma función segura para subir la imagen a Supabase
-          imagenUrlFinal = await uploadImageToStorage(fileInput);
+        const imagenesColores = await construirImagenesColoresDesdeContenedor("p-galeria-slots");
+        if (!imagenesColores.length) {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Guardar Producto";
+          }
+          alert("Sube al menos 1 imagen para el producto.");
+          return;
         }
 
-       const subEl = document.getElementById("p-subcategoria");
+        const imagenUrlFinal = imagenesColores[0].url;
+        const videoUrl = document.getElementById("p-video-url")?.value.trim() || null;
+        const subEl = document.getElementById("p-subcategoria");
 
-const nuevoProducto = {
-  nombre: document.getElementById("p-nombre").value,
-  descripcion: document.getElementById("p-descripcion").value,
-  precio: parseFloat(document.getElementById("p-precio").value),
-  categoria: document.getElementById("p-categoria").value,
-  subcategoria: subEl && subEl.value ? subEl.value : null,
-  destino: document.getElementById("p-destino").value,
-  imagen_url: imagenUrlFinal,
-  video_url: videoUrl
-};
+        const nuevoProducto = {
+          nombre: document.getElementById("p-nombre").value,
+          descripcion: document.getElementById("p-descripcion").value,
+          precio: parseFloat(document.getElementById("p-precio").value),
+          categoria: document.getElementById("p-categoria").value,
+          subcategoria: subEl && subEl.value ? subEl.value : null,
+          destino: document.getElementById("p-destino").value,
+          imagen_url: imagenUrlFinal,
+          imagenes_colores: imagenesColores,
+          video_url: videoUrl
+        };
 
         const { error } = await supabaseClient.from("productos").insert([nuevoProducto]);
 
@@ -689,7 +699,8 @@ const nuevoProducto = {
         } else {
           alert("¡Producto guardado con éxito!");
           productForm.reset();
-          poblarSelectSubcategoria(document.getElementById("p-subcategoria"), "");         
+          renderSlotsGaleriaAdmin("p-galeria-slots", []);
+          poblarSelectSubcategoria(document.getElementById("p-subcategoria"), "");
           loadAdminProducts(); // Recarga la tabla de administración automáticamente
         }
       } catch (err) {
@@ -807,3 +818,124 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+const MAX_IMAGENES_PRODUCTO = 6;
+const BUCKET_PRODUCTOS = "productos"; // Cambia al nombre exacto de tu bucket si es distinto
+
+function renderSlotsGaleriaAdmin(contenedorId, itemsExistentes = []) {
+  const cont = document.getElementById(contenedorId);
+  if (!cont) return;
+
+  cont.innerHTML = Array.from({ length: MAX_IMAGENES_PRODUCTO }, (_, idx) => {
+    const actual = itemsExistentes[idx] || {};
+    const urlActual = actual.url || "";
+    const colorActual = actual.color || "";
+
+    return `
+      <div class="slot-foto-color" data-slot-index="${idx}" data-url-actual="${urlActual}"
+           style="border: 1px solid #ddd; border-radius: 6px; padding: 0.6rem; background: #fafafa; display: flex; flex-direction: column; gap: 0.4rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong style="font-size: 0.85rem;">Foto ${idx + 1}${idx === 0 ? " (Portada)" : ""}</strong>
+          ${urlActual ? `<button type="button" class="btn-quitar-slot" style="background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:0.75rem;cursor:pointer;">Quitar</button>` : ""}
+        </div>
+
+        <img class="preview-slot-img" src="${urlActual}" alt="Vista previa ${idx + 1}"
+             style="width: 100%; height: 90px; object-fit: cover; border-radius: 4px; background: #eee; ${urlActual ? "" : "display:none;"}">
+
+        <input type="file" class="input-slot-file" accept="image/*" style="font-size: 0.8rem;">
+
+        <div style="display: flex; gap: 0.4rem; align-items: center;">
+          <input type="text" class="input-slot-color-texto" value="${colorActual}" placeholder="Color (ej. Rosado, Celeste)"
+                 style="flex: 1; padding: 0.45rem; border: 1px solid #ccc; border-radius: 4px; font-size: 0.85rem;">
+          <input type="color" class="input-slot-color-picker" value="#e84393" title="Referencia visual"
+                 style="width: 34px; height: 32px; border: none; background: transparent; cursor: pointer;">
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  cont.querySelectorAll(".slot-foto-color").forEach((slot) => {
+    const fileInput = slot.querySelector(".input-slot-file");
+    const preview = slot.querySelector(".preview-slot-img");
+    const textoColor = slot.querySelector(".input-slot-color-texto");
+    const picker = slot.querySelector(".input-slot-color-picker");
+    const btnQuitar = slot.querySelector(".btn-quitar-slot");
+
+    picker.addEventListener("input", () => {
+      if (!textoColor.value.trim()) textoColor.value = picker.value;
+    });
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+    });
+
+    if (btnQuitar) {
+      btnQuitar.addEventListener("click", () => {
+        slot.dataset.urlActual = "";
+        fileInput.value = "";
+        preview.src = "";
+        preview.style.display = "none";
+      });
+    }
+  });
+}
+
+async function subirArchivoProducto(file, idx) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const ruta = `productos/${Date.now()}-${idx + 1}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+  const { error } = await supabaseClient.storage
+    .from(BUCKET_PRODUCTOS)
+    .upload(ruta, file, { cacheControl: "3600", upsert: false });
+
+  if (error) throw error;
+
+  const { data } = supabaseClient.storage.from(BUCKET_PRODUCTOS).getPublicUrl(ruta);
+  return data.publicUrl;
+}
+
+async function construirImagenesColoresDesdeContenedor(contenedorId) {
+  const cont = document.getElementById(contenedorId);
+  if (!cont) return [];
+
+  const slots = [...cont.querySelectorAll(".slot-foto-color")];
+  const resultado = [];
+
+  for (let i = 0; i < slots.length; i++) {
+    const slot = slots[i];
+    const file = slot.querySelector(".input-slot-file")?.files?.[0] || null;
+    const color = (slot.querySelector(".input-slot-color-texto")?.value || "").trim();
+
+    const colorPicker =
+      slot.querySelector(".input-slot-color-hex") ||
+      slot.querySelector('input[type="color"]');
+    const hex = (colorPicker?.value || slot.dataset.hex || "#e84393").trim();
+
+    let url = (slot.dataset.urlActual || "").trim();
+    if (!url || url.startsWith("blob:") || url.startsWith("data:")) {
+      const imgSrc = (slot.querySelector("img")?.getAttribute("src") || "").trim();
+      if (imgSrc && !imgSrc.startsWith("blob:") && !imgSrc.startsWith("data:")) {
+        url = imgSrc;
+      } else {
+        url = "";
+      }
+    }
+
+    if (file) {
+      const subida = await subirArchivoProducto(file, i);
+      if (subida) {
+        url = subida;
+        slot.dataset.urlActual = subida;
+      }
+    }
+
+ if (url) {
+      slot.dataset.hex = hex;
+      resultado.push({ url, color, hex });
+    }
+  }
+
+  return resultado;
+}
