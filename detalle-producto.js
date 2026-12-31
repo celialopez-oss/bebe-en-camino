@@ -4,6 +4,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_MfylsjMrOCQIK2fGwmPEdg_gXB-zhRo";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let productoActual = null;
+
 function convertirAEmbedDetalle(url) {
   try {
     const parsed = new URL(String(url).trim());
@@ -33,6 +34,7 @@ function convertirAEmbedDetalle(url) {
     return null;
   }
 }
+
 document.addEventListener("DOMContentLoaded", async () => {
   const params = new URLSearchParams(window.location.search);
   const productoId = params.get("id");
@@ -59,7 +61,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     productoActual = producto;
 
-    // --- 📍 ACTUALIZACIÓN DINÁMICA DE METAETIQUETAS OPEN GRAPH ---
+    // --- ACTUALIZACIÓN DINÁMICA DE METAETIQUETAS OPEN GRAPH ---
     const imgUrl = producto.imagen_url || producto.imagen || "https://bebe-en-camino.vercel.app/logo.png";
     const precioFormateado = parseFloat(producto.precio).toFixed(2);
 
@@ -74,44 +76,118 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (metaDesc) metaDesc.setAttribute("content", `¡Mira este producto! ${producto.nombre} a solo $${precioFormateado} en Bebé en camino.`);
     if (metaImage) metaImage.setAttribute("content", imgUrl);
     if (metaUrl) metaUrl.setAttribute("content", window.location.href);
-    // ------------------------------------------------------------------
 
-    document.getElementById("det-imagen").src = imgUrl;
-    configurarVisorImagen();
-    document.getElementById("det-nombre").textContent = producto.nombre;
-    document.getElementById("det-precio").textContent = `$${precioFormateado}`;
-    document.getElementById("det-categoria").textContent = producto.categoria || "General";
-    document.getElementById("det-descripcion").textContent = producto.descripcion || "Sin descripción detallada.";
+    const imgDet = document.getElementById("det-imagen");
+    if (imgDet) imgDet.src = imgUrl;
+    if (typeof configurarVisorImagen === "function") configurarVisorImagen();
 
-    const btnAgregar = document.getElementById("det-btn-agregar");
-    btnAgregar.onclick = () => {
-      const inputCant = document.getElementById("input-det-cantidad");
-      const cantidad = parseInt(inputCant ? inputCant.value : 1) || 1;
-      agregarAlCarritoDesdeDetalle(producto, cantidad);
-    };
+    let colorSeleccionado = producto?.color || producto?.color_seleccionado || null;
+    const galeriaRaw = producto.imagenes_colores;
+    let galeria = [];
+
+    if (Array.isArray(galeriaRaw)) {
+      galeria = galeriaRaw;
+    } else if (typeof galeriaRaw === "string" && galeriaRaw.trim()) {
+      try {
+        galeria = JSON.parse(galeriaRaw);
+      } catch {
+        galeria = [];
+      }
+    }
+
+    let galeriaWrap = document.getElementById("det-galeria-colores");
+
+    if (!galeriaWrap && imgDet && imgDet.parentNode) {
+      galeriaWrap = document.createElement("div");
+      galeriaWrap.id = "det-galeria-colores";
+      galeriaWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;";
+      imgDet.parentNode.insertBefore(galeriaWrap, imgDet.nextSibling);
+    }
+
+    if (galeriaWrap) {
+      galeriaWrap.innerHTML = "";
+      if (galeria.length > 0) {
+        galeria.forEach((item, idx) => {
+          const urlSlot = item?.url || item?.imagen_url || imgUrl;
+          const nombreColor = item?.color || item?.nombre || `Opción ${idx + 1}`;
+          const hexColor = item?.hex || item?.color_hex || "";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.style.cssText = `
+            display:inline-flex;align-items:center;gap:6px;padding:6px 10px;
+            border:2px solid ${idx === 0 ? "#e84393" : "#e2e8f0"};
+            border-radius:8px;background:#fff;cursor:pointer;font-size:0.82rem;
+          `;
+          btn.innerHTML = `
+            <img src="${urlSlot}" alt="${nombreColor}" style="width:36px;height:36px;object-fit:cover;border-radius:4px;">
+            ${hexColor ? `<span style="width:12px;height:12px;border-radius:50%;background:${hexColor};border:1px solid #cbd5e1;display:inline-block;"></span>` : ""}
+            <span>${nombreColor}</span>
+          `;
+
+          btn.onclick = () => {
+            if (imgDet) imgDet.src = urlSlot;
+            colorSeleccionado = nombreColor;
+            galeriaWrap.querySelectorAll("button").forEach((b, i) => {
+              b.style.borderColor = i === idx ? "#e84393" : "#e2e8f0";
+            });
+          };
+
+          if (idx === 0) colorSeleccionado = nombreColor;
+          galeriaWrap.appendChild(btn);
+        });
+      }
+    }
+
+    const detNombre = document.getElementById("det-nombre");
+    const detPrecio = document.getElementById("det-precio");
+    const detCategoria = document.getElementById("det-categoria");
+    const detDescripcion = document.getElementById("det-descripcion");
+
+    if (detNombre) detNombre.textContent = producto.nombre;
+    if (detPrecio) detPrecio.textContent = `$${precioFormateado}`;
+    if (detCategoria) detCategoria.textContent = producto.categoria || "General";
+    if (detDescripcion) detDescripcion.textContent = producto.descripcion || "Sin descripción detallada.";
+
+    const btnAgregar =
+      document.getElementById("det-btn-agregar") ||
+      document.getElementById("btn-agregar-carrito");
+
+    if (btnAgregar) {
+      btnAgregar.onclick = () => {
+        const inputCant = document.getElementById("input-det-cantidad");
+        const cantidad = parseInt(inputCant ? inputCant.value : 1, 10) || 1;
+        const imgActual = document.getElementById("det-imagen")?.src || imgUrl;
+        agregarAlCarritoDesdeDetalle(
+          { ...producto, imagen_url: imgActual, color_seleccionado: colorSeleccionado },
+          cantidad
+        );
+      };
+    }
 
     loadingEl.style.display = "none";
     detalleContainer.classList.remove("hidden");
-const videoUrl = (producto?.video_url || producto?.video || producto?.url_video || "").trim();
-      const videoWrap = document.getElementById("det-video-wrap");
-      const videoCont = document.getElementById("det-video-contenedor");
 
-      if (videoWrap && videoCont) {
-        const info = videoUrl ? convertirAEmbedDetalle(videoUrl) : null;
-        if (info && info.tipo === "iframe") {
-          videoCont.innerHTML = `<iframe src="${info.src}" style="width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-          videoWrap.classList.remove("hidden");
-        } else if (info && info.tipo === "video") {
-          videoCont.innerHTML = `<video src="${info.src}" controls playsinline style="width:100%;height:100%;object-fit:contain;"></video>`;
-          videoWrap.classList.remove("hidden");
-        } else if (info) {
-          videoCont.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:16px;"><a href="${info.src}" target="_blank" rel="noopener noreferrer" style="background:#e84393;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">Ver video en nueva pestaña</a></div>`;
-          videoWrap.classList.remove("hidden");
-        } else {
-          videoCont.innerHTML = "";
-          videoWrap.classList.add("hidden");
-        }
+    const videoUrl = (producto?.video_url || producto?.video || producto?.url_video || "").trim();
+    const videoWrap = document.getElementById("det-video-wrap");
+    const videoCont = document.getElementById("det-video-contenedor");
+
+    if (videoWrap && videoCont) {
+      const info = videoUrl ? convertirAEmbedDetalle(videoUrl) : null;
+      if (info && info.tipo === "iframe") {
+        videoCont.innerHTML = `<iframe src="${info.src}" style="width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        videoWrap.classList.remove("hidden");
+      } else if (info && info.tipo === "video") {
+        videoCont.innerHTML = `<video src="${info.src}" controls playsinline style="width:100%;height:100%;object-fit:contain;"></video>`;
+        videoWrap.classList.remove("hidden");
+      } else if (info) {
+        videoCont.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:16px;"><a href="${info.src}" target="_blank" rel="noopener noreferrer" style="background:#e84393;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">Ver video en nueva pestaña</a></div>`;
+        videoWrap.classList.remove("hidden");
+      } else {
+        videoCont.innerHTML = "";
+        videoWrap.classList.add("hidden");
       }
+    }
   } catch (err) {
     console.error("Excepción al cargar detalles:", err);
     loadingEl.innerHTML = "<p style='color: red;'>Ocurrió un error al cargar la información.</p>";
@@ -121,7 +197,7 @@ const videoUrl = (producto?.video_url || producto?.video || producto?.url_video 
 function cambiarCantidadDetalle(cambio) {
   const inputCant = document.getElementById("input-det-cantidad");
   if (!inputCant) return;
-  let val = parseInt(inputCant.value) || 1;
+  let val = parseInt(inputCant.value, 10) || 1;
   val += cambio;
   if (val < 1) val = 1;
   if (val > 99) val = 99;
@@ -129,8 +205,8 @@ function cambiarCantidadDetalle(cambio) {
 }
 
 function agregarAlCarritoDesdeDetalle(prod, cantidad) {
-  let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
-  
+  let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
   const itemExistente = carrito.find((item) => item.id === prod.id);
   if (itemExistente) {
     itemExistente.cantidad += cantidad;
@@ -138,17 +214,17 @@ function agregarAlCarritoDesdeDetalle(prod, cantidad) {
     carrito.push({ ...prod, cantidad });
   }
 
-  localStorage.setItem('carrito', JSON.stringify(carrito));
+  localStorage.setItem("carrito", JSON.stringify(carrito));
 
   mostrarNotificacionSuave(`¡Se agregaron ${cantidad} unidad(es) de "${prod.nombre}" al carrito! 🛒`);
 }
 
 function mostrarNotificacionSuave(mensaje) {
-  const existingNotification = document.getElementById('toast-notificacion');
+  const existingNotification = document.getElementById("toast-notificacion");
   if (existingNotification) existingNotification.remove();
 
-  const toast = document.createElement('div');
-  toast.id = 'toast-notificacion';
+  const toast = document.createElement("div");
+  toast.id = "toast-notificacion";
   toast.textContent = mensaje;
   toast.style.cssText = `
     position: fixed;
@@ -177,17 +253,15 @@ async function compartirProducto() {
   const urlProducto = window.location.href;
   const precioFormateado = parseFloat(productoActual.precio).toFixed(2);
   const textoCompartir = `¡Hola! Me interesa este producto de Bebé en Camino: *${productoActual.nombre}* a solo *$${precioFormateado}*. Aquí puedes verlo: ${urlProducto}`;
-  
+
   const textoCodificado = encodeURIComponent(textoCompartir);
   const linkWhatsApp = `https://api.whatsapp.com/send?text=${textoCodificado}`;
 
-  // Eliminar modal anterior si ya existía para evitar duplicados
-  const modalAnterior = document.getElementById('modal-compartir-redes');
+  const modalAnterior = document.getElementById("modal-compartir-redes");
   if (modalAnterior) modalAnterior.remove();
 
-  // Crear el contenedor del modal flotante
-  const modalDiv = document.createElement('div');
-  modalDiv.id = 'modal-compartir-redes';
+  const modalDiv = document.createElement("div");
+  modalDiv.id = "modal-compartir-redes";
   modalDiv.style.cssText = `
     position: fixed;
     top: 0;
@@ -201,26 +275,22 @@ async function compartirProducto() {
     z-index: 3000;
   `;
 
-  // Contenido de la ventana enfocado en WhatsApp
   modalDiv.innerHTML = `
     <div style="background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 350px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.2); position: relative;">
       <h3 style="margin-top: 0; margin-bottom: 10px; color: #3d2354; font-size: 1.2rem;">Compartir Producto 🛍️</h3>
       <p style="font-size: 0.85rem; color: #666; margin-bottom: 20px;">Envía los detalles de este artículo por WhatsApp:</p>
-      
+
       <div style="display: flex; flex-direction: column; gap: 10px;">
-        <!-- Botón WhatsApp -->
-        <a href="${linkWhatsApp}" target="_blank" style="background: #25d366; color: white; padding: 12px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1rem;">
+        <a href="${linkWhatsApp}" target="_blank" rel="noopener noreferrer" style="background: #25d366; color: white; padding: 12px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1rem;">
           <i class="fa-brands fa-whatsapp" style="font-size: 1.3rem;"></i> Enviar por WhatsApp
         </a>
 
-        <!-- Botón Copiar Enlace -->
-        <button id="btn-copiar-link" style="background: #edf2f7; color: #4a5568; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 0.9rem;">
+        <button id="btn-copiar-link" type="button" style="background: #edf2f7; color: #4a5568; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 0.9rem;">
           <i class="fa-solid fa-copy" style="font-size: 1.1rem;"></i> Copiar Enlace
         </button>
       </div>
 
-      <!-- Botón Cerrar -->
-      <button id="btn-cerrar-compartir" style="background: transparent; border: none; color: #a0aec0; margin-top: 15px; cursor: pointer; font-size: 0.9rem; font-weight: 600;">
+      <button id="btn-cerrar-compartir" type="button" style="background: transparent; border: none; color: #a0aec0; margin-top: 15px; cursor: pointer; font-size: 0.9rem; font-weight: 600;">
         Cancelar
       </button>
     </div>
@@ -228,23 +298,30 @@ async function compartirProducto() {
 
   document.body.appendChild(modalDiv);
 
-  // Evento para el botón de copiar enlace
-  document.getElementById('btn-copiar-link').onclick = async () => {
+  document.getElementById("btn-copiar-link").onclick = async () => {
     try {
-      await navigator.clipboard.writeText(urlProducto);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(urlProducto);
+      } else {
+        const tempInput = document.createElement("input");
+        tempInput.value = urlProducto;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        tempInput.remove();
+      }
       modalDiv.remove();
       mostrarNotificacionSuave("¡Enlace copiado al portapapeles! 📋");
     } catch (err) {
       console.error("Error al copiar:", err);
+      mostrarNotificacionSuave("No se pudo copiar el enlace.");
     }
   };
 
-  // Evento para cerrar el modal
-  document.getElementById('btn-cerrar-compartir').onclick = () => {
+  document.getElementById("btn-cerrar-compartir").onclick = () => {
     modalDiv.remove();
   };
 
-  // Cerrar si hacen clic fuera de la cajita blanca
   modalDiv.onclick = (e) => {
     if (e.target === modalDiv) {
       modalDiv.remove();
@@ -255,8 +332,9 @@ async function compartirProducto() {
 // --- VISOR LIGHTBOX CON ZOOM Y ARRASTRE ---
 function configurarVisorImagen() {
   const imgProducto = document.getElementById("det-imagen");
-  if (!imgProducto) return;
+  if (!imgProducto || imgProducto.dataset.visorListo === "1") return;
 
+  imgProducto.dataset.visorListo = "1";
   imgProducto.style.cursor = "zoom-in";
   imgProducto.title = "Haz clic para ampliar la imagen";
 
@@ -294,7 +372,7 @@ function abrirLightboxProducto(srcImagen) {
   `;
 
   overlay.innerHTML = `
-    <button id="btn-cerrar-lightbox" aria-label="Cerrar visor" style="
+    <button id="btn-cerrar-lightbox" type="button" aria-label="Cerrar visor" style="
       position: fixed;
       top: 18px;
       right: 18px;
@@ -404,7 +482,6 @@ function abrirLightboxProducto(srcImagen) {
     fijarEscala(1);
   };
 
-  // Doble clic o doble toque para alternar entre 1x y 2.2x
   let ultimoToque = 0;
   imgZoom.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -415,14 +492,12 @@ function abrirLightboxProducto(srcImagen) {
     ultimoToque = ahora;
   });
 
-  // Rueda del ratón en computadora
   overlay.addEventListener("wheel", (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.35 : -0.35;
     fijarEscala(escala + delta);
   }, { passive: false });
 
-  // Arrastre con mouse cuando está ampliada
   imgZoom.addEventListener("mousedown", (e) => {
     if (escala <= 1) return;
     e.preventDefault();
@@ -448,7 +523,6 @@ function abrirLightboxProducto(srcImagen) {
     actualizarTransformacion(true);
   }
 
-  // Pellizco (pinch) y arrastre táctil en celular
   function calcularDistancia(t1, t2) {
     const dx = t1.clientX - t2.clientX;
     const dy = t1.clientY - t2.clientY;
@@ -487,9 +561,6 @@ function abrirLightboxProducto(srcImagen) {
   }, { passive: false });
 
   imgZoom.addEventListener("touchend", () => {
-    if (imgZoom.parentElement && document.getElementById("lightbox-img-zoom")?.touches?.length < 2) {
-      distanciaInicialPinch = null;
-    }
     distanciaInicialPinch = null;
     arrastrando = false;
     actualizarTransformacion(true);
